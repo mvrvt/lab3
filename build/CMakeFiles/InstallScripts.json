@@ -1,9 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/cmake_install.cmake",
-		"/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/_deps/googletest-build/cmake_install.cmake",
-		"/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/_deps/googletest-build/googletest/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

@@ -1,2 +1,0 @@
-/usr/bin/ar qc liblab3_core.a CMakeFiles/lab3_core.dir/src/algorithms/DisjointSet.cpp.o CMakeFiles/lab3_core.dir/src/app/NetworkData.cpp.o CMakeFiles/lab3_core.dir/src/app/NetworkGenerator.cpp.o CMakeFiles/lab3_core.dir/src/app/NetworkPlanner.cpp.o CMakeFiles/lab3_core.dir/benchmarks/Benchmark.cpp.o
-/usr/bin/ranlib liblab3_core.a

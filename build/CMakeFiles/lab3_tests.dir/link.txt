@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/lab3_tests.dir/tests/GraphTests.cpp.o CMakeFiles/lab3_tests.dir/tests/GraphAlgorithmTests.cpp.o CMakeFiles/lab3_tests.dir/tests/NetworkTests.cpp.o CMakeFiles/lab3_tests.dir/tests/BenchmarkTests.cpp.o -o lab3_tests  liblab3_core.a lib/libgtest_main.a lib/libgtest.a
