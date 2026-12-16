@@ -1,41 +1,56 @@
 #pragma once
 
+#include <cstddef>
+
 #include <wx/frame.h>
-#include <wx/scrolwin.h>
 
-#include "histogram/Histogram.hpp"
-#include "lab2_files/ArraySequence.hpp"
+#include "app/NetworkPlanner.hpp"
 
-class wxCheckBox;
+class wxButton;
 class wxChoice;
-class wxCommandEvent;
-class wxSpinCtrl;
+class wxGrid;
 class wxTextCtrl;
+
+namespace lab3 {
+
+class GraphPanel;
 
 class MainFrame final : public wxFrame {
 public:
     MainFrame();
 
 private:
-    HistogramSettings ReadSettings() const;
-    MutableArraySequence<Student> ReadStudentInput() const;
-    void ShowHistogram(const Histogram& histogram);
-    void CompareStudents(const Sequence<Student>& students, const wxString& source = {});
+    enum class RunMode { Components, Forest, Network };
 
-    void OnGenerate(wxCommandEvent& event);
-    void OnBuild(wxCommandEvent& event);
-    void OnCompare(wxCommandEvent& event);
-    void OnCompareFile(wxCommandEvent& event);
+    NetworkData ReadData();
+    void LoadData(const NetworkData& data);
+    void Generate();
+    void SetCurrentGraph(NetworkGraph graph);
+    void AddBuilding();
+    void RemoveBuilding();
+    void AddCable();
+    void MarkEdited();
+    void ClearResult();
+    void Run(RunMode mode);
+    void ShowStep(std::size_t step);
+    void ShowReport();
+    void UpdateStepButtons();
 
-    wxTextCtrl* student_input_;
-    wxTextCtrl* benchmark_file_;
-    wxSpinCtrl* first_year_;
-    wxSpinCtrl* last_year_;
-    wxSpinCtrl* width_;
-    wxChoice* partition_mode_;
-    wxTextCtrl* custom_bounds_;
-    wxCheckBox* include_last_boundary_;
-    wxSpinCtrl* generation_count_;
-    wxChoice* backend_;
-    wxScrolledWindow* chart_;
+    NetworkGraph graph_;
+    NetworkPlan plan_;
+    bool showComponents_ = false;
+    bool showForest_ = false;
+    std::size_t step_ = 0;
+    std::size_t stepLimit_ = 0;
+
+    wxGrid* buildings_ = nullptr;
+    wxGrid* cables_ = nullptr;
+    wxChoice* algorithm_ = nullptr;
+    wxTextCtrl* report_ = nullptr;
+    GraphPanel* graphPanel_ = nullptr;
+    wxButton* firstStepButton_ = nullptr;
+    wxButton* nextStepButton_ = nullptr;
+    wxButton* lastStepButton_ = nullptr;
 };
+
+} // namespace lab3

@@ -1,0 +1,22 @@
+#pragma once
+
+#include "algorithms/Connectivity.hpp"
+#include "algorithms/GraphResults.hpp"
+#include "app/NetworkData.hpp"
+
+namespace lab3 {
+
+enum class ForestAlgorithm {
+    Prim,
+    Kruskal
+};
+
+struct NetworkPlan {
+    ConnectivityResult connectivity;
+    SpanningForestResult forest;
+    CableCost totalCost = 0;
+};
+
+NetworkPlan PlanNetwork(const NetworkGraph& graph, ForestAlgorithm algorithm);
+
+} // namespace lab3

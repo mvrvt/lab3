@@ -1,451 +1,414 @@
 #include "MainFrame.hpp"
 
-#include "Benchmark.hpp"
-#include "types/StudentData.hpp"
-
 #include <algorithm>
-#include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <random>
-#include <sstream>
+#include <exception>
+#include <limits>
 #include <stdexcept>
-#include <string>
+#include <utility>
 
 #include <wx/button.h>
 #include <wx/checkbox.h>
 #include <wx/choice.h>
 #include <wx/dialog.h>
-#include <wx/dnd.h>
-#include <wx/file.h>
-#include <wx/gauge.h>
-#include <wx/log.h>
+#include <wx/grid.h>
 #include <wx/msgdlg.h>
-#include <wx/panel.h>
+#include <wx/notebook.h>
 #include <wx/sizer.h>
-#include <wx/spinctrl.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
-#include <wx/utils.h>
 
+#include "app/NetworkGenerator.hpp"
+#include "BenchmarkPage.hpp"
+#include "GraphPanel.hpp"
+
+namespace lab3 {
 namespace {
 
-enum PartitionMode { kFixedWidth, kCustomBounds };
-
-wxSpinCtrl* AddNumberField(wxWindow* parent, wxSizer& sizer, const wxString& label,
-                           int min, int max, int value) {
-    auto* field = new wxSpinCtrl(parent, wxID_ANY, wxEmptyString,
-                                 wxDefaultPosition, wxDefaultSize,
-                                 wxSP_ARROW_KEYS, min, max, value);
-    sizer.Add(new wxStaticText(parent, wxID_ANY, label), 0, wxALIGN_CENTER_VERTICAL);
-    sizer.Add(field, 0, wxEXPAND);
-    return field;
+wxString Text(const char* utf8) {
+    return wxString::FromUTF8(utf8);
 }
 
-wxString OrderLabel(InputOrder order) {
-    switch (order) {
-    case InputOrder::kAscending: return wxString::FromUTF8("По возрастанию");
-    case InputOrder::kDescending: return wxString::FromUTF8("По убыванию");
-    case InputOrder::kShuffled: return wxString::FromUTF8("Перемешанные");
-    }
-    return wxEmptyString;
-}
-
-class StudentFileDropTarget final : public wxFileDropTarget {
-public:
-    explicit StudentFileDropTarget(wxTextCtrl& field) : field_(field) {}
-
-    bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& files) override {
-        if (files.GetCount() != 1) {
-            return false;
-        }
-        field_.ChangeValue(files[0]);
-        return true;
-    }
-
-private:
-    wxTextCtrl& field_;
-};
-
-std::filesystem::path ExportBenchmark(const BenchmarkResult& result) {
-    const auto directory = std::filesystem::u8path(LAB2_BENCHMARK_DIR);
-    auto csv_path = directory / "benchmark.csv";
-    auto png_path = directory / "benchmark.png";
-    for (std::size_t number = 2; std::filesystem::exists(csv_path) ||
-                                 std::filesystem::exists(png_path); ++number) {
-        const auto name = "benchmark-" + std::to_string(number);
-        csv_path = directory / (name + ".csv");
-        png_path = directory / (name + ".png");
-    }
-
-    std::ostringstream output;
-    WriteBenchmarkCsv(output, result);
-    const auto csv = output.str();
-    const auto csv_name = csv_path.u8string();
-
-    const wxLogNull suppress_wx_errors;
-    wxFile file;
-    if (!file.Create(wxString::FromUTF8(csv_name), false)) {
-        throw std::runtime_error("Не удалось создать CSV\n" + csv_name);
-    }
-    const auto bytes_written = file.Write(csv.data(), csv.size());
-    if (!file.Close() || bytes_written != csv.size()) {
-        std::error_code cleanup_error;
-        std::filesystem::remove(csv_path, cleanup_error);
-        throw std::runtime_error("Не удалось записать CSV\n" + csv_name);
-    }
-
-    const auto script_path = directory / "plot-benchmark.gp";
-    if (!std::filesystem::is_regular_file(script_path)) {
-        throw std::runtime_error("CSV сохранён. Не найден скрипт\n" + script_path.u8string());
-    }
-
-    const auto executable_arg = wxString::FromUTF8(LAB2_GNUPLOT_EXECUTABLE).ToStdWstring();
-    const auto script_arg = wxString::FromUTF8(script_path.u8string()).ToStdWstring();
-    const auto csv_arg = wxString::FromUTF8(csv_name).ToStdWstring();
-    const auto png_arg = wxString::FromUTF8(png_path.u8string()).ToStdWstring();
-    const wchar_t* const command[] = {
-        executable_arg.c_str(), L"-c", script_arg.c_str(), csv_arg.c_str(), png_arg.c_str(), nullptr
-    };
-    const auto exit_code = wxExecute(command, wxEXEC_BLOCK);
-    if (exit_code == -1) {
-        throw std::runtime_error("Не удалось запустить Gnuplot. CSV сохранён\n" + csv_name);
-    }
-    if (exit_code != 0 || !std::filesystem::is_regular_file(png_path)) {
-        std::error_code cleanup_error;
-        std::filesystem::remove(png_path, cleanup_error);
-        throw std::runtime_error("Gnuplot не создал график. CSV сохранён\n" + csv_name);
-    }
-
-    return png_path;
-}
-
-void ShowBenchmark(wxWindow* parent, const BenchmarkResult& result, const wxString& source) {
-    wxDialog dialog(parent, wxID_ANY, wxString::FromUTF8("Сравнение AVL и хеш-таблицы"));
-    auto* layout = new wxBoxSizer(wxVERTICAL);
-    const auto student_count = static_cast<unsigned long long>(result.student_count);
-    const auto& custom = result.settings.custom_partition;
-    const auto summary = custom
-        ? wxString::Format(wxString::FromUTF8("Студентов %llu   |   Свои интервалы (%llu)"),
-                           student_count, static_cast<unsigned long long>(custom->GetIntervalCount()))
-        : wxString::Format(wxString::FromUTF8("Студентов %llu   |   Интервалы %d–%d   |   Ширина %d"),
-                           student_count, result.settings.first_year, result.settings.last_year,
-                           result.settings.width);
-    layout->Add(new wxStaticText(&dialog, wxID_ANY, summary), 0, wxALL, 12);
-    if (!source.empty()) {
-        layout->Add(new wxStaticText(&dialog, wxID_ANY, wxString::FromUTF8("Файл ") + source),
-                    0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
-    }
-
-    auto* table = new wxFlexGridSizer(3, 8, 20);
-    table->Add(new wxStaticText(&dialog, wxID_ANY, wxString::FromUTF8("Порядок")));
-    table->Add(new wxStaticText(&dialog, wxID_ANY, wxString::FromUTF8("AVL, мкс")));
-    table->Add(new wxStaticText(&dialog, wxID_ANY, wxString::FromUTF8("Хеш-таблица, мкс")));
-    for (const auto& row : result.rows) {
-        table->Add(new wxStaticText(&dialog, wxID_ANY, OrderLabel(row.order)));
-        table->Add(new wxStaticText(&dialog, wxID_ANY, wxString::Format("%.3f", row.avl_us)),
-                   0, wxALIGN_RIGHT);
-        table->Add(new wxStaticText(&dialog, wxID_ANY, wxString::Format("%.3f", row.hash_us)),
-                   0, wxALIGN_RIGHT);
-    }
-    layout->Add(table, 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
-
-    const auto status = wxString::Format(
-        wxString::FromUTF8("Медиана %llu замеров. Счётчики совпали."),
-        static_cast<unsigned long long>(kBenchmarkRuns));
-    layout->Add(new wxStaticText(&dialog, wxID_ANY, status), 0, wxLEFT | wxRIGHT | wxBOTTOM, 12);
-
-    auto* actions = new wxBoxSizer(wxHORIZONTAL);
-    auto* save = new wxButton(&dialog, wxID_ANY, wxString::FromUTF8("Сохранить CSV и график"));
-    actions->Add(save, 0, wxRIGHT, 8);
-    actions->Add(new wxButton(&dialog, wxID_CANCEL, wxString::FromUTF8("Закрыть")));
-    layout->Add(actions, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxALIGN_RIGHT, 12);
-
-    save->Bind(wxEVT_BUTTON, [&dialog, &result](wxCommandEvent&) {
+template <typename Action>
+wxButton* AddButton(wxWindow* parent, wxBoxSizer* row, const char* label, Action action) {
+    auto* button = new wxButton(parent, wxID_ANY, Text(label));
+    row->Add(button, 0, wxRIGHT, parent->FromDIP(6));
+    button->Bind(wxEVT_BUTTON, [parent, action](wxCommandEvent&) {
         try {
-            const auto png_path = ExportBenchmark(result).u8string();
-            if (!wxLaunchDefaultApplication(wxString::FromUTF8(png_path))) {
-                throw std::runtime_error("График сохранён. Не удалось открыть PNG\n" + png_path);
-            }
+            action();
         } catch (const std::exception& error) {
-            wxMessageBox(wxString::FromUTF8(error.what()), wxString::FromUTF8("Ошибка экспорта"),
-                         wxOK | wxICON_ERROR, &dialog);
+            wxMessageBox(Text(error.what()), Text("Ошибка"), wxOK | wxICON_ERROR, parent);
         }
     });
+    return button;
+}
 
-    dialog.SetSizerAndFit(layout);
-    dialog.CentreOnParent();
-    dialog.ShowModal();
+void ResizeRows(wxGrid& grid, int count) {
+    const int current = grid.GetNumberRows();
+    if (current > count) {
+        grid.DeleteRows(count, current - count);
+    } else if (current < count) {
+        grid.AppendRows(count - current);
+    }
+    for (int row = 0; row < count; ++row) {
+        grid.SetRowLabelValue(row, wxString::Format("%d", row));
+    }
+}
+
+bool ParseInteger(wxString text, wxLongLong_t& value) {
+    text.Trim().Trim(false);
+    return text.ToLongLong(&value);
+}
+
+wxLongLong_t ReadInteger(wxGrid& grid, int row, int column,
+                         wxLongLong_t minimum, wxLongLong_t maximum) {
+    wxLongLong_t value = 0;
+    if (!ParseInteger(grid.GetCellValue(row, column), value) || value < minimum || value > maximum) {
+        const auto message = wxString::Format(Text("Строка %d, столбец «%s»\nВведите допустимое целое число."),
+                                              row, grid.GetColLabelValue(column));
+        throw std::invalid_argument(message.utf8_str().data());
+    }
+    return value;
 }
 
 } // namespace
 
 MainFrame::MainFrame()
-    : wxFrame(nullptr, wxID_ANY, wxString::FromUTF8("Распределение по году рождения"),
-              wxDefaultPosition, wxSize(920, 580)) {
-    auto* panel = new wxPanel(this);
-    auto* layout = new wxBoxSizer(wxHORIZONTAL);
-    auto* inputs = new wxBoxSizer(wxVERTICAL);
-    auto* output = new wxBoxSizer(wxVERTICAL);
+    : wxFrame(nullptr, wxID_ANY, Text("ЛР3 · Кабельная сеть кампуса")) {
+    SetSize(FromDIP(wxSize(1120, 690)));
+    SetMinSize(FromDIP(wxSize(980, 540)));
+    CreateStatusBar();
 
-    inputs->Add(new wxStaticText(panel, wxID_ANY,
-        wxString::FromUTF8("Студенты · год рождения, ФИО и группа")), 0, wxBOTTOM, 6);
-    const auto example = wxString::FromUTF8(
-        "2000    Иванов Иван Петрович    Б23-504\n"
-        "2004    Петрова Анна Ивановна    Б24-101\n"
-        "2005    Кузнецов Кирилл Сергеевич    Б22-303\n"
-        "2015    Орлова Мария Олеговна    Б25-527\n"
-        "2017    Волков Максим Дмитриевич    Б21-202");
-    student_input_ = new wxTextCtrl(panel, wxID_ANY, example,
-                                    wxDefaultPosition, wxDefaultSize,
-                                    wxTE_MULTILINE | wxTE_WORDWRAP);
-    inputs->Add(student_input_, 1, wxEXPAND | wxBOTTOM, 12);
+    auto* pages = new wxNotebook(this, wxID_ANY);
+    auto* page = new wxPanel(pages);
+    auto* root = new wxBoxSizer(wxVERTICAL);
+    auto* toolbar = new wxBoxSizer(wxHORIZONTAL);
+    AddButton(page, toolbar, "Пример", [this] { LoadData(MakeDemoNetworkData()); });
+    AddButton(page, toolbar, "Сгенерировать", [this] { Generate(); });
+    AddButton(page, toolbar, "Показать граф", [this] { SetCurrentGraph(BuildNetworkGraph(ReadData())); });
+    toolbar->AddStretchSpacer();
+    algorithm_ = new wxChoice(page, wxID_ANY);
+    algorithm_->Append(Text("Прим"));
+    algorithm_->Append(Text("Краскал"));
+    algorithm_->SetSelection(0);
+    toolbar->Add(algorithm_, 0, wxRIGHT, FromDIP(8));
+    AddButton(page, toolbar, "Компоненты", [this] { Run(RunMode::Components); });
+    AddButton(page, toolbar, "Остов", [this] { Run(RunMode::Forest); });
+    AddButton(page, toolbar, "Проект сети", [this] { Run(RunMode::Network); });
+    root->Add(toolbar, 0, wxEXPAND | wxALL, FromDIP(10));
 
-    const auto add_settings_grid = [inputs] {
-        auto* grid = new wxFlexGridSizer(2, 6, 12);
-        grid->AddGrowableCol(1);
-        inputs->Add(grid, 0, wxEXPAND | wxBOTTOM, 6);
+    auto* body = new wxBoxSizer(wxHORIZONTAL);
+    auto* editors = new wxNotebook(page, wxID_ANY);
+    const auto addEditor = [this, editors](const char* title, const char* first,
+                                          const char* second, const char* third,
+                                          auto add, auto remove) {
+        auto* tab = new wxPanel(editors);
+        auto* layout = new wxBoxSizer(wxVERTICAL);
+        auto* actions = new wxBoxSizer(wxHORIZONTAL);
+        AddButton(tab, actions, "Добавить", add);
+        AddButton(tab, actions, "Удалить", remove);
+        layout->Add(actions, 0, wxALL, FromDIP(8));
+        auto* grid = new wxGrid(tab, wxID_ANY);
+        grid->CreateGrid(0, 3);
+        grid->SetColLabelValue(0, Text(first));
+        grid->SetColLabelValue(1, Text(second));
+        grid->SetColLabelValue(2, Text(third));
+        grid->SetColSize(0, FromDIP(126));
+        grid->SetColSize(1, FromDIP(94));
+        grid->SetColSize(2, FromDIP(105));
+        grid->Bind(wxEVT_GRID_CELL_CHANGED, [this](wxGridEvent& event) {
+            MarkEdited();
+            event.Skip();
+        });
+        layout->Add(grid, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(8));
+        tab->SetSizer(layout);
+        editors->AddPage(tab, Text(title));
         return grid;
     };
 
-    auto* mode_fields = add_settings_grid();
-    mode_fields->Add(new wxStaticText(panel, wxID_ANY, wxString::FromUTF8("Разбиение")),
-                     0, wxALIGN_CENTER_VERTICAL);
-    const wxString modes[] = {
-        wxString::FromUTF8("Фиксированная ширина"),
-        wxString::FromUTF8("Свои границы"),
-    };
-    partition_mode_ = new wxChoice(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, modes);
-    partition_mode_->SetSelection(kFixedWidth);
-    mode_fields->Add(partition_mode_, 0, wxEXPAND);
+    buildings_ = addEditor("Корпуса", "Название", "X", "Y",
+                           [this] { AddBuilding(); }, [this] { RemoveBuilding(); });
+    cables_ = addEditor("Линии", "Корпус 1 (ID)", "Корпус 2 (ID)", "Цена, ₽",
+                        [this] { AddCable(); }, [this] {
+                            cables_->DisableCellEditControl();
+                            const int row = cables_->GetGridCursorRow();
+                            if (row >= 0 && row < cables_->GetNumberRows()) {
+                                cables_->DeleteRows(row);
+                                ResizeRows(*cables_, cables_->GetNumberRows());
+                                MarkEdited();
+                            }
+                        });
+    editors->SetMinSize(FromDIP(wxSize(397, 280)));
+    body->Add(editors, 0, wxEXPAND | wxRIGHT, FromDIP(10));
 
-    auto* fixed_fields = add_settings_grid();
-    const int min_year = Person::kMinBirthYear;
-    const int max_year = Person::kMaxBirthYear;
-    first_year_ = AddNumberField(panel, *fixed_fields, wxString::FromUTF8("Начальный год"),
-                                 min_year, max_year, 2000);
-    last_year_ = AddNumberField(panel, *fixed_fields, wxString::FromUTF8("Конечный год"),
-                                min_year, max_year, 2016);
-    width_ = AddNumberField(panel, *fixed_fields, wxString::FromUTF8("Ширина интервала"),
-                             1, max_year - min_year + 1, 5);
+    auto* output = new wxBoxSizer(wxVERTICAL);
+    graphPanel_ = new GraphPanel(page);
+    graphPanel_->SetMinSize(FromDIP(wxSize(440, 230)));
+    output->Add(graphPanel_, 1, wxEXPAND);
+    auto* stepButtons = new wxBoxSizer(wxHORIZONTAL);
+    firstStepButton_ = AddButton(page, stepButtons, "Сначала", [this] { ShowStep(0); });
+    nextStepButton_ = AddButton(page, stepButtons, "Следующий шаг", [this] { ShowStep(step_ + 1); });
+    lastStepButton_ = AddButton(page, stepButtons, "Весь результат", [this] { ShowStep(stepLimit_); });
+    output->Add(stepButtons, 0, wxTOP | wxBOTTOM, FromDIP(8));
+    report_ = new wxTextCtrl(page, wxID_ANY, wxEmptyString, wxDefaultPosition,
+                             FromDIP(wxSize(-1, 130)), wxTE_MULTILINE | wxTE_READONLY);
+    output->Add(report_, 0, wxEXPAND);
+    body->Add(output, 1, wxEXPAND);
+    root->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
+    page->SetSizer(root);
+    pages->AddPage(page, Text("Граф"));
+    pages->AddPage(new BenchmarkPage(pages, [this] { return ReadData(); }), Text("Сравнение"));
 
-    auto* custom_fields = add_settings_grid();
-    custom_fields->Add(
-        new wxStaticText(panel, wxID_ANY, wxString::FromUTF8("Границы через запятую")),
-        0, wxALIGN_CENTER_VERTICAL);
-    custom_bounds_ = new wxTextCtrl(panel, wxID_ANY, "2000, 2003, 2010, 2016");
-    custom_fields->Add(custom_bounds_, 0, wxEXPAND);
-
-    include_last_boundary_ = new wxCheckBox(
-        panel, wxID_ANY, wxString::FromUTF8("Включить последнюю границу"));
-    include_last_boundary_->SetValue(true);
-    custom_fields->AddSpacer(0);
-    custom_fields->Add(include_last_boundary_, 0, wxALIGN_CENTER_VERTICAL);
-    inputs->Hide(custom_fields);
-
-    auto* fields = add_settings_grid();
-    generation_count_ = AddNumberField(panel, *fields, wxString::FromUTF8("Сколько сгенерировать"),
-                                        1, 100000, 100);
-
-    fields->Add(new wxStaticText(panel, wxID_ANY, wxString::FromUTF8("Словарь")),
-                0, wxALIGN_CENTER_VERTICAL);
-    const wxString choices[] = {"AVL", wxString::FromUTF8("Хеш-таблица")};
-    backend_ = new wxChoice(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, choices);
-    backend_->SetSelection(0);
-    fields->Add(backend_, 0, wxEXPAND);
-    inputs->AddSpacer(6);
-
-    auto* actions = new wxBoxSizer(wxHORIZONTAL);
-    auto* generate = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Сгенерировать"));
-    auto* build = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Построить"));
-    actions->Add(generate, 0, wxRIGHT, 8);
-    actions->Add(build, 0, wxRIGHT, 8);
-    auto* compare = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Сравнить"));
-    actions->Add(compare);
-    inputs->Add(actions, 0);
-    auto* file_actions = new wxBoxSizer(wxHORIZONTAL);
-    benchmark_file_ = new wxTextCtrl(panel, wxID_ANY, "data/students-100000.txt",
-                                     wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
-    benchmark_file_->SetHint(wxString::FromUTF8("Путь к файлу со студентами"));
-    benchmark_file_->SetToolTip(wxString::FromUTF8("Перетащи файл или вставь его полный путь"));
-    benchmark_file_->SetDropTarget(new StudentFileDropTarget(*benchmark_file_));
-    file_actions->Add(benchmark_file_, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
-    auto* compare_file = new wxButton(panel, wxID_ANY, wxString::FromUTF8("Сравнить файл"));
-    file_actions->Add(compare_file, 0, wxALIGN_CENTER_VERTICAL);
-    inputs->Add(file_actions, 0, wxEXPAND | wxTOP, 8);
-
-    output->Add(new wxStaticText(panel, wxID_ANY, wxString::FromUTF8("Гистограмма")),
-                0, wxBOTTOM, 6);
-    chart_ = new wxScrolledWindow(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                  wxVSCROLL);
-    chart_->SetScrollRate(0, 12);
-    auto* rows = new wxFlexGridSizer(3, 8, 10);
-    rows->AddGrowableCol(1);
-    chart_->SetSizer(rows);
-    output->Add(chart_, 1, wxEXPAND);
-
-    layout->Add(inputs, 3, wxEXPAND | wxALL, 12);
-    layout->Add(output, 2, wxEXPAND | wxALL, 12);
-    panel->SetSizer(layout);
-
-    auto* frame_sizer = new wxBoxSizer(wxVERTICAL);
-    frame_sizer->Add(panel, 1, wxEXPAND);
-    SetSizer(frame_sizer);
-    CreateStatusBar();
-    SetMinSize(wxSize(720, 460));
+    auto* frameLayout = new wxBoxSizer(wxVERTICAL);
+    frameLayout->Add(pages, 1, wxEXPAND);
+    SetSizer(frameLayout);
+    LoadData(MakeDemoNetworkData());
     Centre();
-
-    partition_mode_->Bind(wxEVT_CHOICE, [this, inputs, panel, fixed_fields, custom_fields](wxCommandEvent&) {
-        const bool custom = partition_mode_->GetSelection() == kCustomBounds;
-        inputs->Show(fixed_fields, !custom);
-        inputs->Show(custom_fields, custom);
-        panel->Layout();
-    });
-
-    generate->Bind(wxEVT_BUTTON, &MainFrame::OnGenerate, this);
-    build->Bind(wxEVT_BUTTON, &MainFrame::OnBuild, this);
-    compare->Bind(wxEVT_BUTTON, &MainFrame::OnCompare, this);
-    compare_file->Bind(wxEVT_BUTTON, &MainFrame::OnCompareFile, this);
-    benchmark_file_->Bind(wxEVT_TEXT_ENTER, &MainFrame::OnCompareFile, this);
 }
 
-HistogramSettings MainFrame::ReadSettings() const {
-    HistogramSettings settings{first_year_->GetValue(), last_year_->GetValue(), width_->GetValue()};
-    if (partition_mode_->GetSelection() == kCustomBounds) {
-        auto& custom = settings.custom_partition.emplace();
-        custom.include_last_boundary = include_last_boundary_->GetValue();
-        const int max_year = Person::kMaxBirthYear + (custom.include_last_boundary ? 0 : 1);
+NetworkData MainFrame::ReadData() {
+    buildings_->SaveEditControlValue();
+    cables_->SaveEditControlValue();
+    NetworkData data;
+    const int count = buildings_->GetNumberRows();
+    constexpr auto minCoordinate = std::numeric_limits<int>::min();
+    constexpr auto maxCoordinate = std::numeric_limits<int>::max();
+    for (int row = 0; row < count; ++row) {
+        auto name = buildings_->GetCellValue(row, 0);
+        name.Trim().Trim(false);
+        const auto utf8 = name.utf8_str();
+        const int x = static_cast<int>(ReadInteger(*buildings_, row, 1, minCoordinate, maxCoordinate));
+        const int y = static_cast<int>(ReadInteger(*buildings_, row, 2, minCoordinate, maxCoordinate));
+        data.buildings.Append(MakeBuilding(utf8.data(), x, y));
+    }
+    for (int row = 0; row < cables_->GetNumberRows(); ++row) {
+        const auto first = static_cast<VertexId>(ReadInteger(*cables_, row, 0, 0, count - 1));
+        const auto second = static_cast<VertexId>(ReadInteger(*cables_, row, 1, 0, count - 1));
+        const auto cost = ReadInteger(*cables_, row, 2, 0, std::numeric_limits<CableCost>::max());
+        data.cableOptions.Append({first, second, static_cast<CableCost>(cost)});
+    }
+    return data;
+}
 
-        auto text = custom_bounds_->GetValue().ToStdString(wxConvUTF8);
-        std::replace(text.begin(), text.end(), ',', ' ');
-        std::istringstream input(text);
-        std::string token;
-        while (input >> token) {
-            custom.boundaries.Append(ParseBirthYear(token, max_year));
+void MainFrame::LoadData(const NetworkData& data) {
+    constexpr auto maxRows = static_cast<std::size_t>(std::numeric_limits<int>::max());
+    if (data.buildings.GetCount() > maxRows || data.cableOptions.GetCount() > maxRows) {
+        throw std::invalid_argument("Too many rows for the editor");
+    }
+    auto graph = BuildNetworkGraph(data);
+    buildings_->DisableCellEditControl();
+    cables_->DisableCellEditControl();
+    wxGridUpdateLocker lockBuildings(buildings_);
+    wxGridUpdateLocker lockCables(cables_);
+    ResizeRows(*buildings_, static_cast<int>(data.buildings.GetCount()));
+    ResizeRows(*cables_, static_cast<int>(data.cableOptions.GetCount()));
+    for (int row = 0; row < buildings_->GetNumberRows(); ++row) {
+        const auto& building = data.buildings[row];
+        buildings_->SetCellValue(row, 0, Text(building.name.begin()));
+        buildings_->SetCellValue(row, 1, wxString::Format("%d", building.x));
+        buildings_->SetCellValue(row, 2, wxString::Format("%d", building.y));
+    }
+    for (int row = 0; row < cables_->GetNumberRows(); ++row) {
+        const auto& cable = data.cableOptions[row];
+        cables_->SetCellValue(row, 0, wxString::Format("%zu", cable.first_v));
+        cables_->SetCellValue(row, 1, wxString::Format("%zu", cable.second_v));
+        cables_->SetCellValue(row, 2, wxString::Format("%lld", static_cast<long long>(cable.cost)));
+    }
+    SetCurrentGraph(std::move(graph));
+}
+
+void MainFrame::Generate() {
+    wxDialog dialog(this, wxID_ANY, Text("Сгенерировать кампус"));
+    auto* layout = new wxBoxSizer(wxVERTICAL);
+    const int gap = dialog.FromDIP(10);
+    auto* fields = new wxFlexGridSizer(2, gap, gap);
+    fields->AddGrowableCol(1);
+    const auto addField = [&dialog, fields](const char* label, const char* initial) {
+        fields->Add(new wxStaticText(&dialog, wxID_ANY, Text(label)), 0, wxALIGN_CENTER_VERTICAL);
+        auto* field = new wxTextCtrl(&dialog, wxID_ANY, Text(initial));
+        fields->Add(field, 1, wxEXPAND);
+        return field;
+    };
+    auto* buildingCount = addField("Корпусов", "12");
+    auto* cableCount = addField("Линий", "18");
+    auto* seed = addField("Seed", "42");
+    auto* connected = new wxCheckBox(&dialog, wxID_ANY, Text("Соединить все корпуса"));
+    connected->SetValue(true);
+    layout->Add(fields, 0, wxEXPAND | wxALL, gap);
+    layout->Add(connected, 0, wxLEFT | wxRIGHT | wxBOTTOM, gap);
+    layout->Add(dialog.CreateSeparatedButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, gap);
+    dialog.SetSizerAndFit(layout);
+    dialog.CentreOnParent();
+
+    while (dialog.ShowModal() == wxID_OK) {
+        try {
+            const auto read = [](const wxTextCtrl& field, wxLongLong_t maximum, const char* error) {
+                wxLongLong_t value = 0;
+                if (!ParseInteger(field.GetValue(), value) || value < 0 || value > maximum) {
+                    throw std::invalid_argument(error);
+                }
+                return value;
+            };
+            const auto vertices = read(*buildingCount, std::numeric_limits<int>::max(),
+                                       "Введите допустимое число корпусов.");
+            const auto cables = read(*cableCount, std::numeric_limits<int>::max(),
+                                     "Введите допустимое число линий.");
+            const auto seedValue = read(*seed, std::numeric_limits<std::uint32_t>::max(),
+                                        "Seed должен быть целым числом от 0 до 4294967295.");
+            LoadData(GenerateNetworkData({static_cast<std::size_t>(vertices),
+                                          static_cast<std::size_t>(cables),
+                                          static_cast<std::uint32_t>(seedValue),
+                                          connected->GetValue()}));
+            return;
+        } catch (const std::exception& error) {
+            wxMessageBox(Text(error.what()), Text("Ошибка генерации"), wxOK | wxICON_ERROR, this);
         }
     }
-    return settings;
 }
 
-MutableArraySequence<Student> MainFrame::ReadStudentInput() const {
-    std::istringstream input(student_input_->GetValue().ToStdString(wxConvUTF8));
-    return ReadStudents(input);
+void MainFrame::SetCurrentGraph(NetworkGraph graph) {
+    graph_ = std::move(graph);
+    graphPanel_->SetGraph(graph_);
+    ClearResult();
+    SetStatusText(wxString::Format(Text("Корпусов %zu · линий %zu"),
+                                   graph_.GetVertexCount(), graph_.GetEdgeCount()));
 }
 
-void MainFrame::OnGenerate(wxCommandEvent&) {
-    try {
-        const auto partition = BuildYearPartition(ReadSettings());
-        std::mt19937 random{std::random_device{}()};
-        const auto students = GenerateStudents(generation_count_->GetValue(),
-                                               partition.boundaries.GetFirst(),
-                                               partition.GetLastIncludedYear(), random);
-        std::ostringstream text;
-        WriteStudents(text, students);
-        student_input_->ChangeValue(wxString::FromUTF8(text.str()));
-        chart_->GetSizer()->Clear(true);
-        chart_->FitInside();
-        SetStatusText(wxString::FromUTF8("Новый список готов к подсчёту"));
-    } catch (const std::exception& error) {
-        wxMessageBox(wxString::FromUTF8(error.what()),
-                     wxString::FromUTF8("Проверь границы"), wxOK | wxICON_ERROR, this);
+void MainFrame::ClearResult() {
+    plan_ = NetworkPlan{};
+    showComponents_ = false;
+    showForest_ = false;
+    step_ = 0;
+    stepLimit_ = 0;
+    UpdateStepButtons();
+    report_->Clear();
+}
+
+void MainFrame::AddBuilding() {
+    const int row = buildings_->GetNumberRows();
+    ResizeRows(*buildings_, row + 1);
+    buildings_->SetCellValue(row, 0, wxString::Format(Text("Корпус %d"), row + 1));
+    buildings_->SetCellValue(row, 1, wxString::Format("%d", 80 * (row % 5)));
+    buildings_->SetCellValue(row, 2, wxString::Format("%lld", 80LL * (row / 5)));
+    buildings_->SetGridCursor(row, 0);
+    MarkEdited();
+}
+
+void MainFrame::RemoveBuilding() {
+    buildings_->DisableCellEditControl();
+    cables_->DisableCellEditControl();
+    const int removed = buildings_->GetGridCursorRow();
+    if (removed < 0 || removed >= buildings_->GetNumberRows()) {
+        return;
     }
-}
-
-void MainFrame::OnBuild(wxCommandEvent&) {
-    try {
-        const auto students = ReadStudentInput();
-        const auto backend = backend_->GetSelection() == 0
-            ? HistogramBackend::kAvl : HistogramBackend::kHash;
-        ShowHistogram(Histogram(students, ReadSettings(), backend));
-    } catch (const std::exception& error) {
-        wxMessageBox(wxString::FromUTF8(error.what()),
-                     wxString::FromUTF8("Проверь входные данные"), wxOK | wxICON_ERROR, this);
-    }
-}
-
-void MainFrame::OnCompare(wxCommandEvent&) {
-    try {
-        CompareStudents(ReadStudentInput());
-    } catch (const std::exception& error) {
-        wxMessageBox(wxString::FromUTF8(error.what()),
-                     wxString::FromUTF8("Ошибка сравнения"), wxOK | wxICON_ERROR, this);
-    }
-}
-
-void MainFrame::OnCompareFile(wxCommandEvent&) {
-    try {
-        const auto selected = benchmark_file_->GetValue();
-        if (selected.empty()) {
-            throw std::invalid_argument("Перетащи файл в поле или вставь его полный путь.");
+    buildings_->DeleteRows(removed);
+    ResizeRows(*buildings_, buildings_->GetNumberRows());
+    for (int row = cables_->GetNumberRows() - 1; row >= 0; --row) {
+        wxLongLong_t first = 0;
+        wxLongLong_t second = 0;
+        const bool hasFirst = ParseInteger(cables_->GetCellValue(row, 0), first);
+        const bool hasSecond = ParseInteger(cables_->GetCellValue(row, 1), second);
+        if ((hasFirst && first == removed) || (hasSecond && second == removed)) {
+            cables_->DeleteRows(row);
+            continue;
         }
-        const auto requested = std::filesystem::u8path(selected.ToStdString(wxConvUTF8));
-        const auto path = std::filesystem::u8path(LAB2_BENCHMARK_DIR) / requested;
-        const auto students = [&] {
-            const wxBusyCursor busy;
-            std::ifstream input(path, std::ios::binary);
-            if (!input) {
-                throw std::runtime_error("Не удалось открыть файл\n" + path.u8string());
+        if (hasFirst && first > removed) {
+            cables_->SetCellValue(row, 0, wxString::Format("%lld", static_cast<long long>(first - 1)));
+        }
+        if (hasSecond && second > removed) {
+            cables_->SetCellValue(row, 1, wxString::Format("%lld", static_cast<long long>(second - 1)));
+        }
+    }
+    ResizeRows(*cables_, cables_->GetNumberRows());
+    MarkEdited();
+}
+
+void MainFrame::AddCable() {
+    const int row = cables_->GetNumberRows();
+    ResizeRows(*cables_, row + 1);
+    if (buildings_->GetNumberRows() >= 2) {
+        cables_->SetCellValue(row, 0, "0");
+        cables_->SetCellValue(row, 1, "1");
+    }
+    cables_->SetCellValue(row, 2, "0");
+    cables_->SetGridCursor(row, 0);
+    MarkEdited();
+}
+
+void MainFrame::MarkEdited() {
+    if (showComponents_ || showForest_) {
+        graphPanel_->SetHighlights(nullptr, nullptr, 0, 0);
+        ClearResult();
+    }
+    SetStatusText(Text("Таблицы изменены · обновите граф или запустите алгоритм"));
+}
+
+void MainFrame::Run(RunMode mode) {
+    SetCurrentGraph(BuildNetworkGraph(ReadData()));
+    if (mode == RunMode::Components) {
+        plan_.connectivity = FindConnectedComponents(graph_);
+    } else {
+        const auto algorithm = algorithm_->GetSelection() == 0 ? ForestAlgorithm::Prim
+                                                              : ForestAlgorithm::Kruskal;
+        plan_ = PlanNetwork(graph_, algorithm);
+    }
+
+    showComponents_ = mode != RunMode::Forest;
+    showForest_ = mode != RunMode::Components;
+    const auto vertices = showComponents_ ? plan_.connectivity.visitOrder.GetCount() : 0;
+    const auto edges = showForest_ ? plan_.forest.selectedEdgeIds.GetCount() : 0;
+    stepLimit_ = std::max(vertices, edges);
+    ShowReport();
+    ShowStep(stepLimit_);
+}
+
+void MainFrame::ShowStep(std::size_t step) {
+    if (!showComponents_ && !showForest_) {
+        return;
+    }
+    step_ = std::min(step, stepLimit_);
+    graphPanel_->SetHighlights(showComponents_ ? &plan_.connectivity : nullptr,
+                               showForest_ ? &plan_.forest : nullptr, step_, step_);
+    SetStatusText(wxString::Format(Text("Шаг %zu из %zu"), step_, stepLimit_));
+    UpdateStepButtons();
+}
+
+void MainFrame::UpdateStepButtons() {
+    firstStepButton_->Enable(step_ > 0);
+    nextStepButton_->Enable(step_ < stepLimit_);
+    lastStepButton_->Enable(step_ < stepLimit_);
+}
+
+void MainFrame::ShowReport() {
+    wxString report;
+    if (showComponents_) {
+        const auto& result = plan_.connectivity;
+        report += wxString::Format(Text("Компонент связности: %zu\n"), result.componentCount);
+        auto current = result.componentCount;
+        for (std::size_t i = 0; i < result.visitOrder.GetCount(); ++i) {
+            const VertexId id = result.visitOrder[i];
+            const auto component = result.componentByVertex[id];
+            if (component != current) {
+                current = component;
+                report += wxString::Format("\n%zu. ", component + 1);
+            } else {
+                report += ", ";
             }
-            return ReadStudents(input);
-        }();
-        if (students.GetLength() == 0) {
-            throw std::invalid_argument("В файле нет записей о студентах.");
+            report += Text(graph_.GetVertex(id).name.begin());
         }
-        SetStatusText(wxString::Format(wxString::FromUTF8("Файл прочитан · студентов %llu"),
-            static_cast<unsigned long long>(students.GetLength())));
-        CompareStudents(students, wxString::FromUTF8(path.filename().u8string()));
-    } catch (const std::exception& error) {
-        const auto message = wxString::FromUTF8(error.what());
-        SetStatusText(message.BeforeFirst('\n'));
-        wxMessageBox(message, wxString::FromUTF8("Ошибка сравнения файла"),
-                     wxOK | wxICON_ERROR, this);
+        report += "\n";
     }
+    if (showForest_) {
+        report += wxString::Format(Text("\nМинимальная стоимость: %lld ₽\n"),
+                                   static_cast<long long>(plan_.totalCost));
+        for (std::size_t i = 0; i < plan_.forest.selectedEdgeIds.GetCount(); ++i) {
+            const auto& [first, second, cost] = graph_.GetEdge(plan_.forest.selectedEdgeIds[i]);
+            report += Text(graph_.GetVertex(first).name.begin());
+            report += Text(" — ");
+            report += Text(graph_.GetVertex(second).name.begin());
+            report += wxString::Format(Text(" · %lld ₽\n"), static_cast<long long>(cost));
+        }
+    }
+    report_->ChangeValue(report);
 }
 
-void MainFrame::CompareStudents(const Sequence<Student>& students, const wxString& source) {
-    const auto settings = ReadSettings();
-    const auto result = [&] {
-        const wxBusyCursor busy;
-        return RunBenchmark(students, settings);
-    }();
-    ShowBenchmark(this, result, source);
-}
-
-void MainFrame::ShowHistogram(const Histogram& histogram) {
-    wxSizer* rows = chart_->GetSizer();
-    rows->Clear(true);
-    std::size_t highest = 1;
-    std::size_t included = 0;
-
-    const auto& partition = histogram.GetPartition();
-    const auto interval_count = partition.GetIntervalCount();
-    for (std::size_t index = 0; index < interval_count; ++index) {
-        const auto count = histogram.GetFrequency(index);
-        highest = std::max(highest, count);
-        included += count;
-    }
-
-    const int bar_scale = 1000;
-    for (std::size_t index = 0; index < interval_count; ++index) {
-        const auto count = histogram.GetFrequency(index);
-        const bool closed = partition.include_last_boundary && index + 1 == interval_count;
-        const auto label = wxString::Format("[%d, %d", partition.boundaries[index],
-                                           partition.boundaries[index + 1]) + (closed ? "]" : ")");
-        rows->Add(new wxStaticText(chart_, wxID_ANY, label), 0, wxALIGN_CENTER_VERTICAL);
-
-        auto* bar = new wxGauge(chart_, wxID_ANY, bar_scale);
-        const double fraction = static_cast<double>(count) / static_cast<double>(highest);
-        bar->SetValue(static_cast<int>(std::ceil(fraction * bar_scale)));
-        rows->Add(bar, 0, wxEXPAND);
-
-        const auto count_text = wxString::Format("%llu", static_cast<unsigned long long>(count));
-        rows->Add(new wxStaticText(chart_, wxID_ANY, count_text), 0, wxALIGN_CENTER_VERTICAL);
-    }
-
-    chart_->FitInside();
-    chart_->Scroll(0, 0);
-    chart_->Layout();
-    SetStatusText(wxString::Format(wxString::FromUTF8("В интервалах %llu   |   Вне диапазона %llu"),
-        static_cast<unsigned long long>(included),
-        static_cast<unsigned long long>(histogram.GetOutsideCount())));
-}
+} // namespace lab3

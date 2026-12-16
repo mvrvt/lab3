@@ -1,0 +1,20 @@
+WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists 1 0.0018495
+WeightedGraph.KeepsParallelEdgesDistinct 1 0.001644
+WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists 1 0.00181342
+WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently 1 0.00157671
+Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices 1 0.00146942
+DisjointSet.UnitesGroupsOnlyOnce 1 0.00140033
+Prim.FindsAMinimumForestWithNegativeAndParallelWeights 1 0.00146671
+Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights 1 0.00164654
+GraphAlgorithms.AcceptAnEmptyGraph 1 0.00160375
+NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm 1 0.00153279
+NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo 1 0.00150192
+NetworkPlanner.RejectsAnOverflowingTotal 1 0.00165771
+NetworkData.RejectsNegativePricesAndUnknownBuildings 1 0.00171283
+NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed 1 0.00145037
+NetworkGenerator.RejectsImpossibleParameters 1 0.00149521
+Benchmark.ComparesBothAlgorithmsInAllThreeOrders 1 0.0015515
+Benchmark.RejectsZeroRepetitions 1 0.00177908
+Benchmark.PreservesTheIsolatedBuildingInAllOrders 1 0.00153117
+Benchmark.ExportsHeadersAndDecimalMicroseconds 1 0.00167483
+---

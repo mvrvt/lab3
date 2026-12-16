@@ -1,0 +1,516 @@
+Start testing: Dec 16 11:14 MSK
+----------------------------------------------------------
+1/19 Testing: WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists
+1/19 Test: WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from WeightedGraph
+[ RUN      ] WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists
+[       OK ] WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists (0 ms)
+[----------] 1 test from WeightedGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists" end time: Dec 16 11:14 MSK
+"WeightedGraph.StoresAnUndirectedEdgeInBothAdjacencyLists" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/19 Testing: WeightedGraph.KeepsParallelEdgesDistinct
+2/19 Test: WeightedGraph.KeepsParallelEdgesDistinct
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=WeightedGraph.KeepsParallelEdgesDistinct" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"WeightedGraph.KeepsParallelEdgesDistinct" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = WeightedGraph.KeepsParallelEdgesDistinct
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from WeightedGraph
+[ RUN      ] WeightedGraph.KeepsParallelEdgesDistinct
+[       OK ] WeightedGraph.KeepsParallelEdgesDistinct (0 ms)
+[----------] 1 test from WeightedGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"WeightedGraph.KeepsParallelEdgesDistinct" end time: Dec 16 11:14 MSK
+"WeightedGraph.KeepsParallelEdgesDistinct" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/19 Testing: WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists
+3/19 Test: WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from WeightedGraph
+[ RUN      ] WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists
+[       OK ] WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists (0 ms)
+[----------] 1 test from WeightedGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists" end time: Dec 16 11:14 MSK
+"WeightedGraph.RejectsInvalidEdgesAndKeepsAdjacencyLists" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/19 Testing: WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently
+4/19 Test: WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from WeightedGraph
+[ RUN      ] WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently
+[       OK ] WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently (0 ms)
+[----------] 1 test from WeightedGraph (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently" end time: Dec 16 11:14 MSK
+"WeightedGraph.CopiesVerticesAndAdjacencyListsIndependently" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/19 Testing: Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices
+5/19 Test: Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Connectivity
+[ RUN      ] Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices
+[       OK ] Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices (0 ms)
+[----------] 1 test from Connectivity (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices" end time: Dec 16 11:14 MSK
+"Connectivity.VisitsEachVertexOnceIncludingIsolatedVertices" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/19 Testing: DisjointSet.UnitesGroupsOnlyOnce
+6/19 Test: DisjointSet.UnitesGroupsOnlyOnce
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=DisjointSet.UnitesGroupsOnlyOnce" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"DisjointSet.UnitesGroupsOnlyOnce" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DisjointSet.UnitesGroupsOnlyOnce
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from DisjointSet
+[ RUN      ] DisjointSet.UnitesGroupsOnlyOnce
+[       OK ] DisjointSet.UnitesGroupsOnlyOnce (0 ms)
+[----------] 1 test from DisjointSet (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"DisjointSet.UnitesGroupsOnlyOnce" end time: Dec 16 11:14 MSK
+"DisjointSet.UnitesGroupsOnlyOnce" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/19 Testing: Prim.FindsAMinimumForestWithNegativeAndParallelWeights
+7/19 Test: Prim.FindsAMinimumForestWithNegativeAndParallelWeights
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Prim.FindsAMinimumForestWithNegativeAndParallelWeights" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Prim.FindsAMinimumForestWithNegativeAndParallelWeights" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Prim.FindsAMinimumForestWithNegativeAndParallelWeights
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Prim
+[ RUN      ] Prim.FindsAMinimumForestWithNegativeAndParallelWeights
+[       OK ] Prim.FindsAMinimumForestWithNegativeAndParallelWeights (0 ms)
+[----------] 1 test from Prim (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Prim.FindsAMinimumForestWithNegativeAndParallelWeights" end time: Dec 16 11:14 MSK
+"Prim.FindsAMinimumForestWithNegativeAndParallelWeights" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/19 Testing: Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights
+8/19 Test: Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Kruskal
+[ RUN      ] Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights
+[       OK ] Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights (0 ms)
+[----------] 1 test from Kruskal (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights" end time: Dec 16 11:14 MSK
+"Kruskal.FindsAMinimumForestWithNegativeAndParallelWeights" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/19 Testing: GraphAlgorithms.AcceptAnEmptyGraph
+9/19 Test: GraphAlgorithms.AcceptAnEmptyGraph
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=GraphAlgorithms.AcceptAnEmptyGraph" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"GraphAlgorithms.AcceptAnEmptyGraph" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = GraphAlgorithms.AcceptAnEmptyGraph
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from GraphAlgorithms
+[ RUN      ] GraphAlgorithms.AcceptAnEmptyGraph
+[       OK ] GraphAlgorithms.AcceptAnEmptyGraph (0 ms)
+[----------] 1 test from GraphAlgorithms (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"GraphAlgorithms.AcceptAnEmptyGraph" end time: Dec 16 11:14 MSK
+"GraphAlgorithms.AcceptAnEmptyGraph" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/19 Testing: NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm
+10/19 Test: NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkPlanner
+[ RUN      ] NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm
+[       OK ] NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm (0 ms)
+[----------] 1 test from NetworkPlanner (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm" end time: Dec 16 11:14 MSK
+"NetworkPlanner.FindsTheSameDemoCostWithEitherAlgorithm" time elapsed: 00:00:00
+----------------------------------------------------------
+
+11/19 Testing: NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo
+11/19 Test: NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkPlanner
+[ RUN      ] NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo
+[       OK ] NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo (0 ms)
+[----------] 1 test from NetworkPlanner (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo" end time: Dec 16 11:14 MSK
+"NetworkPlanner.ReportsTheIsolatedBuildingInTheDemo" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/19 Testing: NetworkPlanner.RejectsAnOverflowingTotal
+12/19 Test: NetworkPlanner.RejectsAnOverflowingTotal
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkPlanner.RejectsAnOverflowingTotal" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkPlanner.RejectsAnOverflowingTotal" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkPlanner.RejectsAnOverflowingTotal
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkPlanner
+[ RUN      ] NetworkPlanner.RejectsAnOverflowingTotal
+[       OK ] NetworkPlanner.RejectsAnOverflowingTotal (0 ms)
+[----------] 1 test from NetworkPlanner (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkPlanner.RejectsAnOverflowingTotal" end time: Dec 16 11:14 MSK
+"NetworkPlanner.RejectsAnOverflowingTotal" time elapsed: 00:00:00
+----------------------------------------------------------
+
+13/19 Testing: NetworkData.RejectsNegativePricesAndUnknownBuildings
+13/19 Test: NetworkData.RejectsNegativePricesAndUnknownBuildings
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkData.RejectsNegativePricesAndUnknownBuildings" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkData.RejectsNegativePricesAndUnknownBuildings" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkData.RejectsNegativePricesAndUnknownBuildings
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkData
+[ RUN      ] NetworkData.RejectsNegativePricesAndUnknownBuildings
+[       OK ] NetworkData.RejectsNegativePricesAndUnknownBuildings (0 ms)
+[----------] 1 test from NetworkData (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkData.RejectsNegativePricesAndUnknownBuildings" end time: Dec 16 11:14 MSK
+"NetworkData.RejectsNegativePricesAndUnknownBuildings" time elapsed: 00:00:00
+----------------------------------------------------------
+
+14/19 Testing: NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed
+14/19 Test: NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkGenerator
+[ RUN      ] NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed
+[       OK ] NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed (0 ms)
+[----------] 1 test from NetworkGenerator (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed" end time: Dec 16 11:14 MSK
+"NetworkGenerator.RepeatsTheSameConnectedNetworkForTheSameSeed" time elapsed: 00:00:00
+----------------------------------------------------------
+
+15/19 Testing: NetworkGenerator.RejectsImpossibleParameters
+15/19 Test: NetworkGenerator.RejectsImpossibleParameters
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=NetworkGenerator.RejectsImpossibleParameters" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"NetworkGenerator.RejectsImpossibleParameters" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = NetworkGenerator.RejectsImpossibleParameters
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from NetworkGenerator
+[ RUN      ] NetworkGenerator.RejectsImpossibleParameters
+[       OK ] NetworkGenerator.RejectsImpossibleParameters (0 ms)
+[----------] 1 test from NetworkGenerator (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"NetworkGenerator.RejectsImpossibleParameters" end time: Dec 16 11:14 MSK
+"NetworkGenerator.RejectsImpossibleParameters" time elapsed: 00:00:00
+----------------------------------------------------------
+
+16/19 Testing: Benchmark.ComparesBothAlgorithmsInAllThreeOrders
+16/19 Test: Benchmark.ComparesBothAlgorithmsInAllThreeOrders
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Benchmark.ComparesBothAlgorithmsInAllThreeOrders" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Benchmark.ComparesBothAlgorithmsInAllThreeOrders" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Benchmark.ComparesBothAlgorithmsInAllThreeOrders
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Benchmark
+[ RUN      ] Benchmark.ComparesBothAlgorithmsInAllThreeOrders
+[       OK ] Benchmark.ComparesBothAlgorithmsInAllThreeOrders (0 ms)
+[----------] 1 test from Benchmark (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Benchmark.ComparesBothAlgorithmsInAllThreeOrders" end time: Dec 16 11:14 MSK
+"Benchmark.ComparesBothAlgorithmsInAllThreeOrders" time elapsed: 00:00:00
+----------------------------------------------------------
+
+17/19 Testing: Benchmark.RejectsZeroRepetitions
+17/19 Test: Benchmark.RejectsZeroRepetitions
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Benchmark.RejectsZeroRepetitions" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Benchmark.RejectsZeroRepetitions" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Benchmark.RejectsZeroRepetitions
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Benchmark
+[ RUN      ] Benchmark.RejectsZeroRepetitions
+[       OK ] Benchmark.RejectsZeroRepetitions (0 ms)
+[----------] 1 test from Benchmark (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Benchmark.RejectsZeroRepetitions" end time: Dec 16 11:14 MSK
+"Benchmark.RejectsZeroRepetitions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+18/19 Testing: Benchmark.PreservesTheIsolatedBuildingInAllOrders
+18/19 Test: Benchmark.PreservesTheIsolatedBuildingInAllOrders
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Benchmark.PreservesTheIsolatedBuildingInAllOrders" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Benchmark.PreservesTheIsolatedBuildingInAllOrders" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Benchmark.PreservesTheIsolatedBuildingInAllOrders
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Benchmark
+[ RUN      ] Benchmark.PreservesTheIsolatedBuildingInAllOrders
+[       OK ] Benchmark.PreservesTheIsolatedBuildingInAllOrders (0 ms)
+[----------] 1 test from Benchmark (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Benchmark.PreservesTheIsolatedBuildingInAllOrders" end time: Dec 16 11:14 MSK
+"Benchmark.PreservesTheIsolatedBuildingInAllOrders" time elapsed: 00:00:00
+----------------------------------------------------------
+
+19/19 Testing: Benchmark.ExportsHeadersAndDecimalMicroseconds
+19/19 Test: Benchmark.ExportsHeadersAndDecimalMicroseconds
+Command: "/Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build/lab3_tests" "--gtest_filter=Benchmark.ExportsHeadersAndDecimalMicroseconds" "--gtest_also_run_disabled_tests"
+Directory: /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab3/build
+"Benchmark.ExportsHeadersAndDecimalMicroseconds" start time: Dec 16 11:14 MSK
+Output:
+----------------------------------------------------------
+Running main() from /Users/marat/Desktop/Uni_lab_works/3rd semester/Labs/lab2/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = Benchmark.ExportsHeadersAndDecimalMicroseconds
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from Benchmark
+[ RUN      ] Benchmark.ExportsHeadersAndDecimalMicroseconds
+[       OK ] Benchmark.ExportsHeadersAndDecimalMicroseconds (0 ms)
+[----------] 1 test from Benchmark (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"Benchmark.ExportsHeadersAndDecimalMicroseconds" end time: Dec 16 11:14 MSK
+"Benchmark.ExportsHeadersAndDecimalMicroseconds" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 16 11:14 MSK

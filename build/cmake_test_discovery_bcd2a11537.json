@@ -1,0 +1,161 @@
+{
+  "tests": 19,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "WeightedGraph",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "StoresAnUndirectedEdgeInBothAdjacencyLists",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphTests.cpp",
+          "line": 11
+        },
+        {
+          "name": "KeepsParallelEdgesDistinct",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphTests.cpp",
+          "line": 31
+        },
+        {
+          "name": "RejectsInvalidEdgesAndKeepsAdjacencyLists",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphTests.cpp",
+          "line": 44
+        },
+        {
+          "name": "CopiesVerticesAndAdjacencyListsIndependently",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphTests.cpp",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "name": "Connectivity",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "VisitsEachVertexOnceIncludingIsolatedVertices",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphAlgorithmTests.cpp",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "UnitesGroupsOnlyOnce",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphAlgorithmTests.cpp",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "name": "Prim",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "FindsAMinimumForestWithNegativeAndParallelWeights",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphAlgorithmTests.cpp",
+          "line": 71
+        }
+      ]
+    },
+    {
+      "name": "Kruskal",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "FindsAMinimumForestWithNegativeAndParallelWeights",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphAlgorithmTests.cpp",
+          "line": 76
+        }
+      ]
+    },
+    {
+      "name": "GraphAlgorithms",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "AcceptAnEmptyGraph",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/GraphAlgorithmTests.cpp",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "name": "NetworkPlanner",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "FindsTheSameDemoCostWithEitherAlgorithm",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "ReportsTheIsolatedBuildingInTheDemo",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 22
+        },
+        {
+          "name": "RejectsAnOverflowingTotal",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "name": "NetworkData",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RejectsNegativePricesAndUnknownBuildings",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "name": "NetworkGenerator",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "RepeatsTheSameConnectedNetworkForTheSameSeed",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 53
+        },
+        {
+          "name": "RejectsImpossibleParameters",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/NetworkTests.cpp",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "name": "Benchmark",
+      "tests": 4,
+      "testsuite": [
+        {
+          "name": "ComparesBothAlgorithmsInAllThreeOrders",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/BenchmarkTests.cpp",
+          "line": 15
+        },
+        {
+          "name": "RejectsZeroRepetitions",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/BenchmarkTests.cpp",
+          "line": 34
+        },
+        {
+          "name": "PreservesTheIsolatedBuildingInAllOrders",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/BenchmarkTests.cpp",
+          "line": 38
+        },
+        {
+          "name": "ExportsHeadersAndDecimalMicroseconds",
+          "file": "\/Users\/marat\/Desktop\/Uni_lab_works\/3rd semester\/Labs\/lab3\/tests\/BenchmarkTests.cpp",
+          "line": 52
+        }
+      ]
+    }
+  ]
+}
