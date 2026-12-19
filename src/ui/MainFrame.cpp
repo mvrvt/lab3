@@ -217,11 +217,23 @@ void MainFrame::LoadData(const NetworkData& data) {
 }
 
 void MainFrame::Generate() {
+    wxString randomCableCount;
+    bool randomConnected = true;
     wxDialog dialog(this, wxID_ANY, Text("Сгенерировать кампус"));
     auto* layout = new wxBoxSizer(wxVERTICAL);
     const int gap = dialog.FromDIP(10);
     auto* fields = new wxFlexGridSizer(2, gap, gap);
     fields->AddGrowableCol(1);
+    fields->Add(new wxStaticText(&dialog, wxID_ANY, Text("Топология")), 0, wxALIGN_CENTER_VERTICAL);
+    auto* topology = new wxChoice(&dialog, wxID_ANY);
+    topology->Append(Text("Случайный граф"));
+    topology->Append(Text("Цепочка"));
+    topology->Append(Text("Кольцо"));
+    topology->Append(Text("Звезда"));
+    topology->Append(Text("Полный граф"));
+    topology->SetSelection(0);
+    fields->Add(topology, 1, wxEXPAND);
+
     const auto addField = [&dialog, fields](const char* label, const char* initial) {
         fields->Add(new wxStaticText(&dialog, wxID_ANY, Text(label)), 0, wxALIGN_CENTER_VERTICAL);
         auto* field = new wxTextCtrl(&dialog, wxID_ANY, Text(initial));
@@ -233,6 +245,42 @@ void MainFrame::Generate() {
     auto* seed = addField("Seed", "42");
     auto* connected = new wxCheckBox(&dialog, wxID_ANY, Text("Соединить все корпуса"));
     connected->SetValue(true);
+
+    randomCableCount = cableCount->GetValue();
+    const auto updateFields = [=, &randomCableCount, &randomConnected] {
+        const auto selected = static_cast<GraphTopology>(topology->GetSelection());
+        const bool random = selected == GraphTopology::Random;
+        if (random) {
+            if (!cableCount->IsEnabled()) {
+                cableCount->ChangeValue(randomCableCount);
+                connected->SetValue(randomConnected);
+            }
+        } else {
+            if (cableCount->IsEnabled()) {
+                randomCableCount = cableCount->GetValue();
+                randomConnected = connected->GetValue();
+            }
+            connected->SetValue(true);
+            wxString displayedCount = Text("—");
+            wxLongLong_t vertices = 0;
+            if (ParseInteger(buildingCount->GetValue(), vertices) &&
+                vertices >= 0 && vertices <= std::numeric_limits<int>::max()) {
+                try {
+                    const auto count = GetGeneratedCableCount({
+                        static_cast<std::size_t>(vertices), 0, 0, false, selected});
+                    displayedCount = wxString::Format("%zu", count);
+                } catch (const std::exception&) {
+                    // При недопустимом числе корпусов оставляем прочерк.
+                }
+            }
+            cableCount->ChangeValue(displayedCount);
+        }
+        cableCount->Enable(random);
+        connected->Enable(random);
+    };
+    topology->Bind(wxEVT_CHOICE, [updateFields](wxCommandEvent&) { updateFields(); });
+    buildingCount->Bind(wxEVT_TEXT, [updateFields](wxCommandEvent&) { updateFields(); });
+
     layout->Add(fields, 0, wxEXPAND | wxALL, gap);
     layout->Add(connected, 0, wxLEFT | wxRIGHT | wxBOTTOM, gap);
     layout->Add(dialog.CreateSeparatedButtonSizer(wxOK | wxCANCEL), 0, wxEXPAND | wxALL, gap);
@@ -250,14 +298,23 @@ void MainFrame::Generate() {
             };
             const auto vertices = read(*buildingCount, std::numeric_limits<int>::max(),
                                        "Введите допустимое число корпусов.");
-            const auto cables = read(*cableCount, std::numeric_limits<int>::max(),
-                                     "Введите допустимое число линий.");
+            const auto selected = static_cast<GraphTopology>(topology->GetSelection());
+            const auto cables = selected == GraphTopology::Random
+                ? read(*cableCount, std::numeric_limits<int>::max(), "Введите допустимое число линий.")
+                : 0;
             const auto seedValue = read(*seed, std::numeric_limits<std::uint32_t>::max(),
                                         "Seed должен быть целым числом от 0 до 4294967295.");
-            LoadData(GenerateNetworkData({static_cast<std::size_t>(vertices),
-                                          static_cast<std::size_t>(cables),
-                                          static_cast<std::uint32_t>(seedValue),
-                                          connected->GetValue()}));
+            const NetworkGenerationOptions options{
+                static_cast<std::size_t>(vertices),
+                static_cast<std::size_t>(cables),
+                static_cast<std::uint32_t>(seedValue),
+                connected->GetValue(),
+                selected
+            };
+            if (GetGeneratedCableCount(options) > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
+                throw std::invalid_argument("Слишком много линий для таблицы.");
+            }
+            LoadData(GenerateNetworkData(options));
             return;
         } catch (const std::exception& error) {
             wxMessageBox(Text(error.what()), Text("Ошибка генерации"), wxOK | wxICON_ERROR, this);
@@ -380,34 +437,65 @@ void MainFrame::UpdateStepButtons() {
 
 void MainFrame::ShowReport() {
     wxString report;
+
     if (showComponents_) {
         const auto& result = plan_.connectivity;
-        report += wxString::Format(Text("Компонент связности: %zu\n"), result.componentCount);
+        report += wxString::Format(
+            Text("Компонент связности: %zu\n"),
+            result.componentCount);
+
         auto current = result.componentCount;
         for (std::size_t i = 0; i < result.visitOrder.GetCount(); ++i) {
             const VertexId id = result.visitOrder[i];
             const auto component = result.componentByVertex[id];
+
             if (component != current) {
                 current = component;
                 report += wxString::Format("\n%zu. ", component + 1);
             } else {
                 report += ", ";
             }
+
             report += Text(graph_.GetVertex(id).name.begin());
         }
+
         report += "\n";
     }
+
     if (showForest_) {
-        report += wxString::Format(Text("\nМинимальная стоимость: %lld ₽\n"),
-                                   static_cast<long long>(plan_.totalCost));
-        for (std::size_t i = 0; i < plan_.forest.selectedEdgeIds.GetCount(); ++i) {
-            const auto& [first, second, cost] = graph_.GetEdge(plan_.forest.selectedEdgeIds[i]);
-            report += Text(graph_.GetVertex(first).name.begin());
-            report += Text(" — ");
-            report += Text(graph_.GetVertex(second).name.begin());
-            report += wxString::Format(Text(" · %lld ₽\n"), static_cast<long long>(cost));
+        const auto& forest = plan_.forest;
+        const auto components = forest.componentCount;
+
+        if (components == 0) {
+            report += Text("\nГраф пуст.\n");
+        } else {
+            if (components == 1) {
+                report += Text("\nМинимальный остов\n");
+            } else {
+                report += wxString::Format(
+                    Text("\nМинимальный остовный лес · компонент связности — %zu\n"),
+                    components);
+                report += Text("По заданным линиям соединить все корпуса невозможно.\n");
+            }
+
+            report += wxString::Format(
+                Text("Стоимость выбранных линий — %lld ₽\n"),
+                static_cast<long long>(plan_.totalCost));
+
+            for (std::size_t i = 0; i < forest.selectedEdgeIds.GetCount(); ++i) {
+                const auto& [first, second, cost] =
+                    graph_.GetEdge(forest.selectedEdgeIds[i]);
+
+                report += Text(graph_.GetVertex(first).name.begin());
+                report += Text(" — ");
+                report += Text(graph_.GetVertex(second).name.begin());
+                report += wxString::Format(
+                    Text(" · %lld ₽\n"),
+                    static_cast<long long>(cost));
+            }
         }
     }
+
     report_->ChangeValue(report);
 }
 
