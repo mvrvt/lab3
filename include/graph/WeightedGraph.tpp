@@ -1,6 +1,6 @@
-#include <cmath>
-#include <stdexcept> //TODO: расписать что зачем
-#include <utility>
+#include <cmath> // std::isfinite()
+#include <stdexcept> // std::invalid_argument()
+#include <utility> // std::move()
 
 namespace graphs {
 
@@ -26,7 +26,7 @@ WeightedGraph<TVertex, TWeight>& WeightedGraph<TVertex, TWeight>::operator=(Weig
 template <class TVertex, class TWeight>
 VertexId WeightedGraph<TVertex, TWeight>::AddVertex(TVertex value) {
     const VertexId id = GetVertexCount();
-    vertices_.Append(Vertex{std::move(value), {}}); //TODO: что значат все эти фигурные скобки и зачем они нужны? Они меня путают
+    vertices_.Append(Vertex{std::move(value), {}});
     return id;
 }
 
@@ -42,15 +42,15 @@ EdgeId WeightedGraph<TVertex, TWeight>::AddEdge(VertexId first, VertexId second,
     }
     
     const EdgeId id = GetEdgeCount();
-    const std::size_t secondCount = secondEdges.GetCount();
+    const std::size_t secondEdgesCount = secondEdges.GetCount();
     firstEdges.Append(id);
     try {
         secondEdges.Append(id);
         edges_.Append(Edge{first, second, std::move(weight)});
-    } catch (...) {
+    } catch (...) { //TODO: что значит catch(...)?
         // Восстанавливаем списки смежности, если ребро не сохранилось.
         firstEdges.RemoveLast();
-        if (secondEdges.GetCount() != secondCount) {
+        if (secondEdges.GetCount() != secondEdgesCount) {
             secondEdges.RemoveLast();
         }
         throw;
@@ -74,8 +74,7 @@ const TVertex& WeightedGraph<TVertex, TWeight>::GetVertex(VertexId id) const {
 }
 
 template <class TVertex, class TWeight>
-const typename WeightedGraph<TVertex, TWeight>::Edge&
-WeightedGraph<TVertex, TWeight>::GetEdge(EdgeId id) const {
+const typename WeightedGraph<TVertex, TWeight>::Edge& WeightedGraph<TVertex, TWeight>::GetEdge(EdgeId id) const {
     return edges_[id];
 }
 

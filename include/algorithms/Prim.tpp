@@ -5,8 +5,7 @@
 namespace graphs {
 
 template <typename TVertex, typename TWeight>
-SpanningForestResult FindMinimumSpanningForestPrim(
-    const WeightedGraph<TVertex, TWeight>& graph) {
+SpanningForestResult FindMinimumSpanningForestPrim(const WeightedGraph<TVertex, TWeight>& graph) {
     const std::size_t vertexCount = graph.GetVertexCount();
     const VertexId noVertex = vertexCount;
     const EdgeId noEdge = graph.GetEdgeCount();

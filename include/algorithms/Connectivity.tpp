@@ -23,14 +23,14 @@ ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>
         queue.Append(start);
 
         while (!queue.IsEmpty()) {
-            const VertexId current = queue.GetFirst();
+            const VertexId current_vertex = queue.GetFirst();
             queue.RemoveFirst();
-            result.visitOrder.Append(current);
+            result.visitOrder.Append(current_vertex);
 
-            const auto& incident_edges = graph.GetIncidentEdgeIds(current);
+            const auto& incident_edges = graph.GetIncidentEdgeIds(current_vertex);
             for (std::size_t i = 0; i < incident_edges.GetCount(); ++i) {
                 const EdgeId edgeId = incident_edges[i];
-                const VertexId neighbor = graph.GetOtherEndpoint(edgeId, current);
+                const VertexId neighbor = graph.GetOtherEndpoint(edgeId, current_vertex);
                 if (result.componentByVertex[neighbor] == unassigned) {
                     result.componentByVertex[neighbor] = componentId;
                     queue.Append(neighbor);

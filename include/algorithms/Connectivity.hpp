@@ -8,7 +8,7 @@
 namespace graphs {
 
 struct ConnectivityResult {
-    std::size_t componentCount = 0;
+    std::size_t componentCount{};
     DynamicArray<std::size_t> componentByVertex;
     DynamicArray<VertexId> visitOrder;
 };

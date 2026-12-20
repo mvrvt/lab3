@@ -15,7 +15,7 @@ public:
 
 private:
     DynamicArray<std::size_t> parent_;
-    DynamicArray<std::size_t> setSize_;
+    DynamicArray<std::size_t> setSize_; 
 };
 
-} // namespace graphs
+} // namespace graphs //TODO: А где конкретно хранятся эти множества? 

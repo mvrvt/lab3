@@ -5,7 +5,7 @@
 #include "graph/WeightedGraph.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace graphs { //TODO: Мы типа дополняем namespace graphs?
+namespace graphs {
 
 struct SpanningForestResult {
     std::size_t componentCount = 0;

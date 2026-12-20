@@ -13,7 +13,7 @@ using EdgeId = std::size_t;
 template <typename TVertex, typename TWeight> 
 class WeightedGraph {
     static_assert(std::is_nothrow_move_assignable_v<TVertex>, 
-                  "Vertex data must support non-throwing move assignment");
+                  "Vertex data must support non-throwing move assignment"); //TODO: уметь хорошо объяснять этот момент с проверкой DynamicArray
                   
     static_assert(std::is_nothrow_move_assignable_v<TWeight>,
                   "Edge weights must support non-throwing move assignment");
