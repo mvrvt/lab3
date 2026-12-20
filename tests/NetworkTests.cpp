@@ -6,7 +6,7 @@
 #include "app/NetworkGenerator.hpp"
 #include "app/NetworkPlanner.hpp"
 
-namespace lab3 {
+namespace graphs {
 namespace {
 
 TEST(NetworkPlanner, FindsTheSameDemoCostWithEitherAlgorithm) {
@@ -198,4 +198,4 @@ TEST(NetworkGenerator, GeneratedTopologiesWorkWithBothForestAlgorithms) {
 }
 
 } // namespace
-} // namespace lab3
+} // namespace graphs

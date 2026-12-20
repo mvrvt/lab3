@@ -1,6 +1,6 @@
 #include "lab2_files/LinkedList.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 template <typename TVertex, typename TWeight>
 ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>& graph) {
@@ -27,9 +27,9 @@ ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>
             queue.RemoveFirst();
             result.visitOrder.Append(current);
 
-            const auto& incidentEdges = graph.GetIncidentEdgeIds(current);
-            for (std::size_t i = 0; i < incidentEdges.GetCount(); ++i) {
-                const EdgeId edgeId = incidentEdges[i];
+            const auto& incident_edges = graph.GetIncidentEdgeIds(current);
+            for (std::size_t i = 0; i < incident_edges.GetCount(); ++i) {
+                const EdgeId edgeId = incident_edges[i];
                 const VertexId neighbor = graph.GetOtherEndpoint(edgeId, current);
                 if (result.componentByVertex[neighbor] == unassigned) {
                     result.componentByVertex[neighbor] = componentId;
@@ -42,4 +42,4 @@ ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>
     return result;
 }
 
-} // namespace lab3
+} // namespace graphs

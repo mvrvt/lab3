@@ -9,7 +9,7 @@
 
 #include "Benchmark.hpp"
 
-namespace lab3 {
+namespace graphs {
 namespace {
 
 TEST(Benchmark, ComparesBothAlgorithmsInAllThreeOrders) {
@@ -69,4 +69,4 @@ TEST(Benchmark, ExportsHeadersAndDecimalMicroseconds) {
 }
 
 } // namespace
-} // namespace lab3
+} // namespace graphs

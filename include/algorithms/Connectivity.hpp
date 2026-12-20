@@ -5,7 +5,7 @@
 #include "graph/WeightedGraph.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 struct ConnectivityResult {
     std::size_t componentCount = 0;
@@ -16,6 +16,6 @@ struct ConnectivityResult {
 template <typename TVertex, typename TWeight>
 ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>& graph);
 
-} // namespace lab3
+} // namespace graphs
 
 #include "Connectivity.tpp"

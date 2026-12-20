@@ -16,7 +16,7 @@
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
 
-namespace lab3 {
+namespace graphs {
 namespace {
 
 wxString Text(const char* utf8) {
@@ -170,4 +170,4 @@ void BenchmarkPage::SaveCsv(wxCommandEvent&) {
     });
 }
 
-} // namespace lab3
+} // namespace graphs

@@ -7,7 +7,7 @@
 #include "algorithms/Kruskal.hpp"
 #include "algorithms/Prim.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 NetworkPlan PlanNetwork(const NetworkGraph& graph, ForestAlgorithm algorithm) {
     NetworkPlan result;
@@ -38,4 +38,4 @@ NetworkPlan PlanNetwork(const NetworkGraph& graph, ForestAlgorithm algorithm) {
     return result;
 }
 
-} // namespace lab3
+} // namespace graphs

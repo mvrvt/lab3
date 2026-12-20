@@ -2,7 +2,7 @@
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 template <typename TVertex, typename TWeight>
 SpanningForestResult FindMinimumSpanningForestPrim(
@@ -32,9 +32,9 @@ SpanningForestResult FindMinimumSpanningForestPrim(
                 result.selectedEdgeIds.Append(bestEdge[current]);
             }
 
-            const auto& incidentEdges = graph.GetIncidentEdgeIds(current);
-            for (std::size_t i = 0; i < incidentEdges.GetCount(); ++i) {
-                const EdgeId edgeId = incidentEdges[i];
+            const auto& incident_edges = graph.GetIncidentEdgeIds(current);
+            for (std::size_t i = 0; i < incident_edges.GetCount(); ++i) {
+                const EdgeId edgeId = incident_edges[i];
                 const VertexId neighbor = graph.GetOtherEndpoint(edgeId, current);
                 if (inForest[neighbor]) {
                     continue;
@@ -65,4 +65,4 @@ SpanningForestResult FindMinimumSpanningForestPrim(
     return result;
 }
 
-} // namespace lab3
+} // namespace graphs

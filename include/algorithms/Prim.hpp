@@ -3,12 +3,12 @@
 #include "algorithms/GraphResults.hpp"
 #include "graph/WeightedGraph.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 template <typename TVertex, typename TWeight>
 SpanningForestResult FindMinimumSpanningForestPrim(
     const WeightedGraph<TVertex, TWeight>& graph);
 
-} // namespace lab3
+} // namespace graphs
 
 #include "Prim.tpp"

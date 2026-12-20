@@ -14,7 +14,7 @@
 #include "algorithms/Kruskal.hpp"
 #include "algorithms/Prim.hpp"
 
-namespace lab3 {
+namespace graphs {
 namespace {
 
 using ForestRunner = SpanningForestResult (*)(const NetworkGraph&);
@@ -136,4 +136,4 @@ void SaveBenchmarkCsv(const std::filesystem::path& path,
     }
 }
 
-} // namespace lab3
+} // namespace graphs

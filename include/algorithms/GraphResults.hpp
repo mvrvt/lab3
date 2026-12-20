@@ -5,11 +5,11 @@
 #include "graph/WeightedGraph.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 { //TODO: Мы типа дополняем namespace lab3? 
+namespace graphs { //TODO: Мы типа дополняем namespace graphs?
 
 struct SpanningForestResult {
     std::size_t componentCount = 0;
     DynamicArray<EdgeId> selectedEdgeIds;
 };
 
-} // namespace lab3
+} // namespace graphs

@@ -5,7 +5,7 @@
 #include "graph/WeightedGraph.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 using CableCost = std::int64_t;
 
@@ -32,4 +32,4 @@ Building MakeBuilding(const char* name, int x, int y);
 NetworkGraph BuildNetworkGraph(const NetworkData& data);
 NetworkData MakeDemoNetworkData();
 
-} // namespace lab3
+} // namespace graphs

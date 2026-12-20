@@ -9,7 +9,7 @@
 #include "app/NetworkData.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 class GraphPanel final : public wxPanel {
 public:
@@ -38,4 +38,4 @@ private:
     DynamicArray<std::size_t> components_;
 };
 
-} // namespace lab3
+} // namespace graphs

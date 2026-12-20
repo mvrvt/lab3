@@ -7,7 +7,7 @@
 #include "app/NetworkPlanner.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 enum class EdgeOrder {
     Ascending,
@@ -37,4 +37,4 @@ DynamicArray<BenchmarkRow> CompareForestAlgorithms(
 void SaveBenchmarkCsv(const std::filesystem::path& path,
                       const DynamicArray<BenchmarkRow>& rows);
 
-} // namespace lab3
+} // namespace graphs

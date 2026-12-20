@@ -4,7 +4,7 @@
 #include "algorithms/GraphResults.hpp"
 #include "app/NetworkData.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 enum class ForestAlgorithm {
     Prim,
@@ -19,4 +19,4 @@ struct NetworkPlan {
 
 NetworkPlan PlanNetwork(const NetworkGraph& graph, ForestAlgorithm algorithm);
 
-} // namespace lab3
+} // namespace graphs

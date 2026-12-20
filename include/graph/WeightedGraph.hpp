@@ -1,26 +1,26 @@
 #pragma once
 
-#include <cstddef>
-#include <type_traits>
+#include <cstddef> // std::size_t.
+#include <type_traits> // std::is_nothrow_move_assignable_v<>.
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 { //TODO: всё-таки не понимаю зачем нам namespace, когда мы пишем свой класс-библиотеку
+namespace graphs { //TODO: заменить на w-graphs или что-то такое.
     
-using VertexId = std::size_t;
+using VertexId = std::size_t; 
 using EdgeId = std::size_t;
 
-template <typename TVertex, typename TWeight>
+template <typename TVertex, typename TWeight> 
 class WeightedGraph {
     static_assert(std::is_nothrow_move_assignable_v<TVertex>, 
-                  "Vertex data must support non-throwing move assignment"); //TODO: уметь хорошо объяснять этот момент с проверкой DynamicArray
+                  "Vertex data must support non-throwing move assignment");
                   
     static_assert(std::is_nothrow_move_assignable_v<TWeight>,
                   "Edge weights must support non-throwing move assignment");
                   
 public:
-        struct Edge { //TODO: Почему ребро в паблике, а вершина в прайвате?
-            VertexId first_v{}; //TODO: Если это value initialization, то почему он {}, а не ()?
+        struct Edge { 
+            VertexId first_v{};
             VertexId second_v{}; 
             TWeight weight{};
         };
@@ -28,7 +28,9 @@ public:
         WeightedGraph() = default;
         WeightedGraph(const WeightedGraph&) = default;
         WeightedGraph(WeightedGraph&&) noexcept = default;
-        WeightedGraph& operator=(WeightedGraph other) noexcept; //TODO: уметь объяснить почему тут одновременно задаётся и оператор присвавания копированием и о.п. перемещением.
+        WeightedGraph& operator=(const WeightedGraph& other);
+        WeightedGraph& operator=(WeightedGraph&& other) noexcept; 
+        ~WeightedGraph() = default;
         
         VertexId AddVertex(TVertex value);
         EdgeId AddEdge(VertexId first, VertexId second, TWeight weight);
@@ -40,18 +42,18 @@ public:
         const Edge& GetEdge(EdgeId id) const;
         const DynamicArray<EdgeId>& GetIncidentEdgeIds(VertexId id) const;
         VertexId GetOtherEndpoint(EdgeId edgeId, VertexId vertexId) const;
-    
+        
+        
 private:
     struct Vertex {
         TVertex value{};
-        DynamicArray<EdgeId> incidentEdges;
+        DynamicArray<EdgeId> incident_edges;
     };
     
     DynamicArray<Vertex> vertices_;
     DynamicArray<Edge> edges_;
 };
     
-} // namespace lab3
-//TODO: Зачем делать namespace? Для чего вообще обычно делают namespace? И какой цели используя его здесь мы придерживаемся?
+} // namespace graphs
 
 #include "WeightedGraph.tpp"

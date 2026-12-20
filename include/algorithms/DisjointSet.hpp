@@ -4,7 +4,7 @@
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 class DisjointSet {
 public:
@@ -18,4 +18,4 @@ private:
     DynamicArray<std::size_t> setSize_;
 };
 
-} // namespace lab3
+} // namespace graphs

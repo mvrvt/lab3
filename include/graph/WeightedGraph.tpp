@@ -2,12 +2,24 @@
 #include <stdexcept> //TODO: расписать что зачем
 #include <utility>
 
-namespace lab3 {
+namespace graphs {
 
 template <typename TVertex, class TWeight> //TODO: понять этот концепт copy-and-swap
-WeightedGraph<TVertex, TWeight>& WeightedGraph<TVertex, TWeight>::operator=(WeightedGraph other) noexcept {
-    vertices_.Swap(other.vertices_);
-    edges_.Swap(other.edges_);
+WeightedGraph<TVertex, TWeight>& WeightedGraph<TVertex, TWeight>::operator=(const WeightedGraph& other) {
+    if (this != &other) {
+        WeightedGraph copy(other);
+        vertices_.Swap(copy.vertices_);
+        edges_.Swap(copy.edges_);
+    }
+    return *this;
+}
+
+template <typename TVertex, class TWeight>
+WeightedGraph<TVertex, TWeight>& WeightedGraph<TVertex, TWeight>::operator=(WeightedGraph&& other) noexcept {
+    if (this != &other) {
+        vertices_ = std::move(other.vertices_);
+        edges_ = std::move(other.edges_);
+    }
     return *this;
 }
 
@@ -20,8 +32,8 @@ VertexId WeightedGraph<TVertex, TWeight>::AddVertex(TVertex value) {
 
 template <class TVertex, class TWeight>
 EdgeId WeightedGraph<TVertex, TWeight>::AddEdge(VertexId first, VertexId second, TWeight weight) {
-    auto& firstEdges = vertices_[first].incidentEdges;
-    auto& secondEdges = vertices_[second].incidentEdges;
+    auto& firstEdges = vertices_[first].incident_edges;
+    auto& secondEdges = vertices_[second].incident_edges;
     if (first == second) 
         throw std::invalid_argument("A link must connect two distinct vertices"); //TODO: может быть тут использовать std::expected
     if constexpr(std::is_floating_point_v<TWeight>) {
@@ -69,7 +81,7 @@ WeightedGraph<TVertex, TWeight>::GetEdge(EdgeId id) const {
 
 template <class TVertex, class TWeight>
 const DynamicArray<EdgeId>& WeightedGraph<TVertex, TWeight>::GetIncidentEdgeIds(VertexId id) const {
-    return vertices_[id].incidentEdges;
+    return vertices_[id].incident_edges;
 }
 
 template <class TVertex, class TWeight>
@@ -84,4 +96,4 @@ VertexId WeightedGraph<TVertex, TWeight>::GetOtherEndpoint(EdgeId edgeId, Vertex
     throw std::invalid_argument("The vertex is not an endpoint of this edge");
 }
 
-} // namespace lab3
+} // namespace graphs

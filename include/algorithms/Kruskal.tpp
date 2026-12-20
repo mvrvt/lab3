@@ -4,7 +4,7 @@
 #include "algorithms/DisjointSet.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace lab3 {
+namespace graphs {
 
 template <typename TVertex, typename TWeight>
 SpanningForestResult FindMinimumSpanningForestKruskal(
@@ -43,4 +43,4 @@ SpanningForestResult FindMinimumSpanningForestKruskal(
     return result;
 }
 
-} // namespace lab3
+} // namespace graphs

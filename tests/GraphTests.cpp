@@ -1,11 +1,12 @@
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 #include <gtest/gtest.h>
 
 #include "graph/WeightedGraph.hpp"
 
-namespace lab3 {
+namespace graphs {
 namespace {
 
 TEST(WeightedGraph, StoresAnUndirectedEdgeInBothAdjacencyLists) {
@@ -63,7 +64,9 @@ TEST(WeightedGraph, CopiesVerticesAndAdjacencyListsIndependently) {
     original.AddVertex('A');
     original.AddVertex('B');
     WeightedGraph<char, int> copy;
+    copy.AddVertex('X');
     copy = original;
+    EXPECT_EQ(copy.GetVertexCount(), 2u);
     copy.AddEdge(0, 1, 4);
 
     EXPECT_EQ(original.GetEdgeCount(), 0u);
@@ -71,5 +74,26 @@ TEST(WeightedGraph, CopiesVerticesAndAdjacencyListsIndependently) {
     EXPECT_EQ(copy.GetOtherEndpoint(0, 0), 1u);
 }
 
+TEST(WeightedGraph, MoveAssignmentTransfersGraphAndAllowsSourceReuse) {
+    WeightedGraph<char, int> source;
+    source.AddVertex('A');
+    source.AddVertex('B');
+    source.AddEdge(0, 1, 4);
+    WeightedGraph<char, int> target;
+    target.AddVertex('X');
+
+    EXPECT_EQ(&(target = std::move(source)), &target);
+    EXPECT_EQ(target.GetVertexCount(), 2u);
+    EXPECT_EQ(target.GetEdgeCount(), 1u);
+    EXPECT_EQ(target.GetVertex(0), 'A');
+    EXPECT_EQ(target.GetOtherEndpoint(0, 0), 1u);
+    ASSERT_EQ(target.GetIncidentEdgeIds(1).GetCount(), 1u);
+    EXPECT_EQ(target.GetIncidentEdgeIds(1)[0], 0u);
+    EXPECT_EQ(source.GetVertexCount(), 0u);
+    EXPECT_EQ(source.GetEdgeCount(), 0u);
+    EXPECT_EQ(source.AddVertex('C'), 0u);
+    EXPECT_EQ(target.GetVertex(0), 'A');
+}
+
 } // namespace
-} // namespace lab3
+} // namespace graphs

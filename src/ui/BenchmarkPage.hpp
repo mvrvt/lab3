@@ -14,7 +14,7 @@ class wxSpinCtrl;
 class wxStaticText;
 class wxTextCtrl;
 
-namespace lab3 {
+namespace graphs {
 
 class BenchmarkPage final : public wxPanel {
 public:
@@ -39,4 +39,4 @@ private:
     wxGrid* table_ = nullptr;
 };
 
-} // namespace lab3
+} // namespace graphs

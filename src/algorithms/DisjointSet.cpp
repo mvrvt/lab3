@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace lab3 {
+namespace graphs {
 
 DisjointSet::DisjointSet(std::size_t count)
     : parent_(count), setSize_(count, 1) {
@@ -41,4 +41,4 @@ bool DisjointSet::Union(std::size_t first, std::size_t second) {
     return true;
 }
 
-} // namespace lab3
+} // namespace graphs
