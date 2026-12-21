@@ -9,7 +9,7 @@
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace graphs {
+namespace w_graphs {
 
 std::size_t GetMaximumCableCount(std::size_t buildingCount) {
     if (buildingCount < 2) {
@@ -154,4 +154,4 @@ NetworkData GenerateNetworkData(const NetworkGenerationOptions& options) {
     return data;
 }
 
-} // namespace graphs
+} // namespace w_graphs

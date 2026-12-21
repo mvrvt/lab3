@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace graphs {
+namespace w_graphs {
 
 DisjointSet::DisjointSet(std::size_t count)
     : parent_(count), setSize_(count, 1) {
@@ -41,4 +41,4 @@ bool DisjointSet::Union(std::size_t first, std::size_t second) {
     return true;
 }
 
-} // namespace graphs
+} // namespace w_graphs

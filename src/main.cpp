@@ -8,7 +8,7 @@ public:
         if (!wxApp::OnInit()) {
             return false;
         }
-        auto* frame = new graphs::MainFrame();
+        auto* frame = new w_graphs::MainFrame();
         SetTopWindow(frame);
         frame->Show();
         return true;

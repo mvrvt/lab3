@@ -4,7 +4,7 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace graphs {
+namespace w_graphs {
 
 Building MakeBuilding(const char* name, int x, int y) {
     if (name == nullptr || name[0] == '\0') {
@@ -49,4 +49,4 @@ NetworkData MakeDemoNetworkData() {
     return data;
 }
 
-} // namespace graphs
+} // namespace w_graphs

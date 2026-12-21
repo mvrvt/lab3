@@ -21,7 +21,7 @@
 #include "BenchmarkPage.hpp"
 #include "GraphPanel.hpp"
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 wxString Text(const char* utf8) {
@@ -499,4 +499,4 @@ void MainFrame::ShowReport() {
     report_->ChangeValue(report);
 }
 
-} // namespace graphs
+} // namespace w_graphs

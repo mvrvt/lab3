@@ -2,9 +2,9 @@
 #include <stdexcept> // std::invalid_argument()
 #include <utility> // std::move()
 
-namespace graphs {
+namespace w_graphs {
 
-template <typename TVertex, class TWeight> //TODO: понять этот концепт copy-and-swap
+template <typename TVertex, class TWeight> 
 WeightedGraph<TVertex, TWeight>& WeightedGraph<TVertex, TWeight>::operator=(const WeightedGraph& other) {
     if (this != &other) {
         WeightedGraph copy(other);
@@ -35,7 +35,7 @@ EdgeId WeightedGraph<TVertex, TWeight>::AddEdge(VertexId first, VertexId second,
     auto& firstEdges = vertices_[first].incident_edges;
     auto& secondEdges = vertices_[second].incident_edges;
     if (first == second) 
-        throw std::invalid_argument("A link must connect two distinct vertices"); //TODO: может быть тут использовать std::expected
+        throw std::invalid_argument("A link must connect two distinct vertices");
     if constexpr(std::is_floating_point_v<TWeight>) {
         if (!std::isfinite(weight))
             throw std::invalid_argument("An edge weight must be finite");
@@ -47,7 +47,7 @@ EdgeId WeightedGraph<TVertex, TWeight>::AddEdge(VertexId first, VertexId second,
     try {
         secondEdges.Append(id);
         edges_.Append(Edge{first, second, std::move(weight)});
-    } catch (...) { //TODO: что значит catch(...)?
+    } catch (...) {
         // Восстанавливаем списки смежности, если ребро не сохранилось.
         firstEdges.RemoveLast();
         if (secondEdges.GetCount() != secondEdgesCount) {
@@ -95,4 +95,4 @@ VertexId WeightedGraph<TVertex, TWeight>::GetOtherEndpoint(EdgeId edgeId, Vertex
     throw std::invalid_argument("The vertex is not an endpoint of this edge");
 }
 
-} // namespace graphs
+} // namespace w_graphs

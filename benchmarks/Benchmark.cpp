@@ -14,7 +14,7 @@
 #include "algorithms/Kruskal.hpp"
 #include "algorithms/Prim.hpp"
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 using ForestRunner = SpanningForestResult (*)(const NetworkGraph&);
@@ -37,16 +37,35 @@ NetworkGraph BuildBenchmarkGraph(const NetworkData& data, EdgeOrder order, std::
 }
 
 double MeasureMicroseconds(const NetworkGraph& graph, ForestRunner run,
-                           const SpanningForestResult& reference) {
+                           const SpanningForestResult& reference,
+                           std::size_t calls) {
+    const auto expectedComponents = reference.componentCount;
+    const auto expectedEdges = reference.selectedEdgeIds.GetCount();
     const auto start = std::chrono::steady_clock::now();
-    const auto result = run(graph);
-    const auto finish = std::chrono::steady_clock::now();
-
-    if (result.componentCount != reference.componentCount ||
-        result.selectedEdgeIds.GetCount() != reference.selectedEdgeIds.GetCount()) {
-        throw std::logic_error("An algorithm returned a different forest size during timing");
+    for (std::size_t i = 0; i < calls; ++i) {
+        const auto result = run(graph);
+        if (result.componentCount != expectedComponents ||
+            result.selectedEdgeIds.GetCount() != expectedEdges) {
+            throw std::logic_error("An algorithm returned a different forest size during timing");
+        }
     }
-    return std::chrono::duration<double, std::micro>(finish - start).count();
+    const auto finish = std::chrono::steady_clock::now();
+    const double elapsed = std::chrono::duration<double, std::micro>(finish - start).count();
+    return elapsed / static_cast<double>(calls);
+}
+
+std::size_t ChooseBatchSize(const NetworkGraph& graph, ForestRunner run,
+                            const SpanningForestResult& reference) {
+    constexpr double minimumSampleMicroseconds = 10'000.0;
+    constexpr std::size_t maximumCalls = 1u << 20;
+
+    // Прогреваем алгоритм и подбираем число вызовов на одну серию замеров.
+    std::size_t calls = 1;
+    while (calls < maximumCalls &&
+           MeasureMicroseconds(graph, run, reference, calls) * calls < minimumSampleMicroseconds) {
+        calls *= 2;
+    }
+    return calls;
 }
 
 double Median(DynamicArray<double>& samples) {
@@ -90,15 +109,17 @@ DynamicArray<BenchmarkRow> CompareForestAlgorithms(
             throw std::logic_error("Prim and Kruskal produced different forest totals");
         }
 
+        const auto primBatch = ChooseBatchSize(graph, runPrim, prim.forest);
+        const auto kruskalBatch = ChooseBatchSize(graph, runKruskal, kruskal.forest);
         DynamicArray<double> primTimes(options.repetitions);
         DynamicArray<double> kruskalTimes(options.repetitions);
         for (std::size_t i = 0; i < options.repetitions; ++i) {
             if (i % 2 == 0) {
-                primTimes[i] = MeasureMicroseconds(graph, runPrim, prim.forest);
-                kruskalTimes[i] = MeasureMicroseconds(graph, runKruskal, kruskal.forest);
+                primTimes[i] = MeasureMicroseconds(graph, runPrim, prim.forest, primBatch);
+                kruskalTimes[i] = MeasureMicroseconds(graph, runKruskal, kruskal.forest, kruskalBatch);
             } else {
-                kruskalTimes[i] = MeasureMicroseconds(graph, runKruskal, kruskal.forest);
-                primTimes[i] = MeasureMicroseconds(graph, runPrim, prim.forest);
+                kruskalTimes[i] = MeasureMicroseconds(graph, runKruskal, kruskal.forest, kruskalBatch);
+                primTimes[i] = MeasureMicroseconds(graph, runPrim, prim.forest, primBatch);
             }
         }
 
@@ -136,4 +157,4 @@ void SaveBenchmarkCsv(const std::filesystem::path& path,
     }
 }
 
-} // namespace graphs
+} // namespace w_graphs

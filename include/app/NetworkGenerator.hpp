@@ -5,7 +5,7 @@
 
 #include "app/NetworkData.hpp"
 
-namespace graphs {
+namespace w_graphs {
     
 enum class GraphTopology { Random, Path, Cycle, Star, Complete };
 
@@ -21,4 +21,4 @@ std::size_t GetMaximumCableCount(std::size_t buildingCount);
 std::size_t GetGeneratedCableCount(const NetworkGenerationOptions& options);
 NetworkData GenerateNetworkData(const NetworkGenerationOptions& options);
 
-} // namespace graphs
+} // namespace w_graphs

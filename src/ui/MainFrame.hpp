@@ -11,7 +11,7 @@ class wxChoice;
 class wxGrid;
 class wxTextCtrl;
 
-namespace graphs {
+namespace w_graphs {
 
 class GraphPanel;
 
@@ -53,4 +53,4 @@ private:
     wxButton* lastStepButton_ = nullptr;
 };
 
-} // namespace graphs
+} // namespace w_graphs

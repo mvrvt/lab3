@@ -5,7 +5,7 @@
 #include "algorithms/Kruskal.hpp"
 #include "algorithms/Prim.hpp"
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 TEST(Connectivity, VisitsEachVertexOnceIncludingIsolatedVertices) {
@@ -88,4 +88,4 @@ TEST(GraphAlgorithms, AcceptAnEmptyGraph) {
 }
 
 } // namespace
-} // namespace graphs
+} // namespace w_graphs

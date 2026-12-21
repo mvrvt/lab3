@@ -1,6 +1,6 @@
 #include "lab2_files/LinkedList.hpp"
 
-namespace graphs {
+namespace w_graphs {
 
 template <typename TVertex, typename TWeight>
 ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>& graph) {
@@ -42,4 +42,4 @@ ConnectivityResult FindConnectedComponents(const WeightedGraph<TVertex, TWeight>
     return result;
 }
 
-} // namespace graphs
+} // namespace w_graphs

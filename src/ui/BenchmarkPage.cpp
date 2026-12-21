@@ -2,21 +2,26 @@
 
 #include <chrono>
 #include <exception>
+#include <filesystem>
 #include <limits>
 #include <stdexcept>
+#include <string>
+#include <system_error>
 #include <thread>
 #include <utility>
 
 #include <wx/button.h>
-#include <wx/filedlg.h>
+#include <wx/file.h>
 #include <wx/grid.h>
+#include <wx/log.h>
 #include <wx/msgdlg.h>
 #include <wx/sizer.h>
 #include <wx/spinctrl.h>
 #include <wx/stattext.h>
 #include <wx/textctrl.h>
+#include <wx/utils.h>
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 wxString Text(const char* utf8) {
@@ -32,6 +37,72 @@ wxString OrderLabel(EdgeOrder order) {
     return {};
 }
 
+std::filesystem::path ExportBenchmark(const DynamicArray<BenchmarkRow>& rows) {
+    const auto directory = std::filesystem::u8path(LAB3_BENCHMARK_DIR);
+    std::filesystem::create_directories(directory);
+
+    std::filesystem::path csvPath;
+    std::filesystem::path pngPath;
+    // Каждому экспорту соответствует отдельная пара файлов.
+    for (std::size_t number = 1; ; ++number) {
+        const auto name = number == 1 ? std::string("network-benchmark")
+                                      : "network-benchmark-" + std::to_string(number);
+        csvPath = directory / (name + ".csv");
+        pngPath = directory / (name + ".png");
+        if (std::filesystem::exists(csvPath) || std::filesystem::exists(pngPath)) {
+            continue;
+        }
+
+        const wxLogNull suppressErrors;
+        wxFile reservation;
+        if (!reservation.Create(wxString::FromUTF8(csvPath.u8string()), false)) {
+            if (std::filesystem::exists(csvPath)) {
+                continue;
+            }
+            throw std::runtime_error("Не удалось создать CSV.\n" + csvPath.u8string());
+        }
+        if (!reservation.Close()) {
+            std::error_code cleanup;
+            std::filesystem::remove(csvPath, cleanup);
+            throw std::runtime_error("Не удалось закрыть CSV.\n" + csvPath.u8string());
+        }
+        break;
+    }
+
+    try {
+        SaveBenchmarkCsv(csvPath, rows);
+    } catch (...) {
+        std::error_code cleanup;
+        std::filesystem::remove(csvPath, cleanup);
+        throw;
+    }
+
+    const auto script = directory / "plot-benchmark.py";
+    if (!std::filesystem::is_regular_file(script)) {
+        throw std::runtime_error("CSV сохранён. Не найден скрипт\n" + script.u8string());
+    }
+
+    const auto pythonArg = wxString::FromUTF8(LAB3_PYTHON_EXECUTABLE).ToStdWstring();
+    const auto scriptArg = wxString::FromUTF8(script.u8string()).ToStdWstring();
+    const auto csvArg = wxString::FromUTF8(csvPath.u8string()).ToStdWstring();
+    const auto pngArg = wxString::FromUTF8(pngPath.u8string()).ToStdWstring();
+    const wchar_t* const command[] = {
+        pythonArg.c_str(), scriptArg.c_str(), csvArg.c_str(), pngArg.c_str(), nullptr
+    };
+    const wxLogNull suppressErrors;
+    const auto exitCode = wxExecute(command, wxEXEC_BLOCK);
+    if (exitCode != 0 || !std::filesystem::is_regular_file(pngPath) ||
+        std::filesystem::file_size(pngPath) == 0) {
+        std::error_code cleanup;
+        std::filesystem::remove(pngPath, cleanup);
+        throw std::runtime_error(
+            "CSV сохранён: " + csvPath.u8string() +
+            "\nНе удалось построить график. Проверьте Python и наличие matplotlib:\n" +
+            LAB3_PYTHON_EXECUTABLE);
+    }
+    return pngPath;
+}
+
 } // namespace
 
 BenchmarkPage::BenchmarkPage(wxWindow* parent, std::function<NetworkData()> readData)
@@ -39,17 +110,18 @@ BenchmarkPage::BenchmarkPage(wxWindow* parent, std::function<NetworkData()> read
     const int gap = FromDIP(8);
     auto* root = new wxBoxSizer(wxVERTICAL);
     auto* controls = new wxBoxSizer(wxHORIZONTAL);
-    controls->Add(new wxStaticText(this, wxID_ANY, Text("Повторы")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
+    controls->Add(new wxStaticText(this, wxID_ANY, Text("Серии")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
     repetitions_ = new wxSpinCtrl(this, wxID_ANY);
     repetitions_->SetRange(1, 1000);
     repetitions_->SetValue(5);
+    repetitions_->SetToolTip(Text("Число серий замеров. Число вызовов в каждой серии подбирается автоматически. Измеряется время одного вызова."));
     controls->Add(repetitions_, 0, wxRIGHT, gap);
     controls->Add(new wxStaticText(this, wxID_ANY, Text("Seed")), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, gap);
     seed_ = new wxTextCtrl(this, wxID_ANY, "42", wxDefaultPosition, FromDIP(wxSize(100, -1)));
     controls->Add(seed_, 0, wxRIGHT, gap);
     runButton_ = new wxButton(this, wxID_ANY, Text("Сравнить текущий граф"));
     controls->Add(runButton_, 0, wxRIGHT, gap);
-    saveButton_ = new wxButton(this, wxID_ANY, Text("Сохранить CSV"));
+    saveButton_ = new wxButton(this, wxID_ANY, Text("Сохранить CSV и график"));
     saveButton_->Disable();
     controls->Add(saveButton_);
     root->Add(controls, 0, wxEXPAND | wxALL, gap);
@@ -58,7 +130,7 @@ BenchmarkPage::BenchmarkPage(wxWindow* parent, std::function<NetworkData()> read
     table_->CreateGrid(0, 8);
     table_->EnableEditing(false);
     table_->SetRowLabelSize(0);
-    const char* labels[] = {"Алгоритм", "Порядок рёбер", "Вершины", "Рёбра", "Повторы",
+    const char* labels[] = {"Алгоритм", "Порядок рёбер", "Вершины", "Рёбра", "Серии",
                             "Медиана, мкс", "Компоненты", "Стоимость, ₽"};
     const int widths[] = {93, 133, 80, 70, 82, 113, 113, 125};
     for (int column = 0; column < table_->GetNumberCols(); ++column) {
@@ -71,7 +143,7 @@ BenchmarkPage::BenchmarkPage(wxWindow* parent, std::function<NetworkData()> read
     SetSizer(root);
 
     runButton_->Bind(wxEVT_BUTTON, &BenchmarkPage::StartBenchmark, this);
-    saveButton_->Bind(wxEVT_BUTTON, &BenchmarkPage::SaveCsv, this);
+    saveButton_->Bind(wxEVT_BUTTON, &BenchmarkPage::SaveCsvAndPlot, this);
     Bind(wxEVT_TIMER, &BenchmarkPage::CheckBenchmark, this, timer_.GetId());
 }
 
@@ -119,7 +191,7 @@ void BenchmarkPage::CheckBenchmark(wxTimerEvent&) {
     try {
         rows_ = pending_.get();
         FillTable();
-        status_->SetLabel(Text("Сравнение завершено. Результаты можно сохранить в CSV."));
+        status_->SetLabel(Text("Сравнение завершено. Можно сохранить CSV и график."));
     } catch (const std::exception& error) {
         status_->SetLabel(Text("Сравнение завершилось с ошибкой."));
         wxMessageBox(Text(error.what()), Text("Ошибка сравнения"), wxOK | wxICON_ERROR, this);
@@ -147,27 +219,26 @@ void BenchmarkPage::FillTable() {
     }
 }
 
-void BenchmarkPage::SaveCsv(wxCommandEvent&) {
-    auto* dialog = new wxFileDialog(this, Text("Сохранить результаты сравнения"), wxEmptyString,
-                                    "network-benchmark.csv", "CSV (*.csv)|*.csv",
-                                    wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-    dialog->ShowWindowModalThenDo([this, dialog](int result) {
-        if (result == wxID_OK) {
-            const auto path = dialog->GetPath();
-            try {
-                if (path.empty()) {
-                    throw std::runtime_error("Системный диалог не вернул путь к файлу.");
-                }
-                const auto utf8 = path.utf8_str();
-                SaveBenchmarkCsv(std::filesystem::u8path(utf8.data()), rows_);
-                status_->SetLabel(Text("CSV сохранён."));
-            } catch (const std::exception& error) {
-                wxMessageBox(Text(error.what()) + "\n" + path, Text("Ошибка сохранения"),
-                             wxOK | wxICON_ERROR, this);
-            }
+void BenchmarkPage::SaveCsvAndPlot(wxCommandEvent&) {
+    if (rows_.IsEmpty()) {
+        return;
+    }
+    status_->SetLabel(Text("Сохраняются CSV и график…"));
+    status_->Update();
+    try {
+        const wxBusyCursor busy;
+        const auto pngPath = ExportBenchmark(rows_);
+        const auto name = wxString::FromUTF8(pngPath.stem().u8string());
+        status_->SetLabel(Text("Сохранены в benchmarks: ") + name + ".csv, " + name + ".png");
+        if (!wxLaunchDefaultApplication(wxString::FromUTF8(pngPath.u8string()))) {
+            wxMessageBox(Text("CSV и график сохранены. Не удалось открыть график:\n") +
+                         wxString::FromUTF8(pngPath.u8string()),
+                         Text("Открытие графика"), wxOK | wxICON_WARNING, this);
         }
-        dialog->Destroy();
-    });
+    } catch (const std::exception& error) {
+        status_->SetLabel(Text("Экспорт завершился с ошибкой."));
+        wxMessageBox(Text(error.what()), Text("Ошибка сохранения"), wxOK | wxICON_ERROR, this);
+    }
 }
 
-} // namespace graphs
+} // namespace w_graphs

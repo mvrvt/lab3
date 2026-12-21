@@ -4,7 +4,7 @@
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace graphs {
+namespace w_graphs {
 
 class DisjointSet {
 public:
@@ -18,4 +18,4 @@ private:
     DynamicArray<std::size_t> setSize_; 
 };
 
-} // namespace graphs //TODO: А где конкретно хранятся эти множества? 
+} // namespace w_graphs

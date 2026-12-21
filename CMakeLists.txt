@@ -15,6 +15,13 @@ option(LAB3_BUILD_GUI "Build the wxWidgets application" ON)
 if(LAB3_BUILD_GUI)
     find_package(wxWidgets REQUIRED COMPONENTS core base)
     find_package(Threads REQUIRED)
+    find_program(LAB3_PYTHON_EXECUTABLE NAMES python3 python
+        HINTS "${CMAKE_CURRENT_SOURCE_DIR}/.venv/bin"
+              "${CMAKE_CURRENT_SOURCE_DIR}/.venv/Scripts"
+              /opt/homebrew/bin /usr/local/bin)
+    if(NOT LAB3_PYTHON_EXECUTABLE)
+        set(LAB3_PYTHON_EXECUTABLE python3)
+    endif()
     add_executable(lab3 MACOSX_BUNDLE
         src/main.cpp
         src/ui/MainFrame.cpp
@@ -22,6 +29,9 @@ if(LAB3_BUILD_GUI)
         src/ui/BenchmarkPage.cpp
     )
     target_link_libraries(lab3 PRIVATE lab3_core wxWidgets::wxWidgets Threads::Threads)
+    target_compile_definitions(lab3 PRIVATE
+        LAB3_BENCHMARK_DIR="${CMAKE_CURRENT_SOURCE_DIR}/benchmarks"
+        LAB3_PYTHON_EXECUTABLE="${LAB3_PYTHON_EXECUTABLE}")
 endif()
 
 include(CTest)

@@ -7,7 +7,7 @@
 #include "app/NetworkPlanner.hpp"
 #include "lab2_files/DynamicArray.hpp"
 
-namespace graphs {
+namespace w_graphs {
 
 enum class EdgeOrder {
     Ascending,
@@ -16,7 +16,7 @@ enum class EdgeOrder {
 };
 
 struct BenchmarkOptions {
-    std::size_t repetitions = 5;
+    std::size_t repetitions = 5; // Число серий измерений.
     std::uint32_t shuffleSeed = 42;
 };
 
@@ -37,4 +37,4 @@ DynamicArray<BenchmarkRow> CompareForestAlgorithms(
 void SaveBenchmarkCsv(const std::filesystem::path& path,
                       const DynamicArray<BenchmarkRow>& rows);
 
-} // namespace graphs
+} // namespace w_graphs

@@ -9,7 +9,7 @@
 
 #include "Benchmark.hpp"
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 TEST(Benchmark, ComparesBothAlgorithmsInAllThreeOrders) {
@@ -33,6 +33,19 @@ TEST(Benchmark, ComparesBothAlgorithmsInAllThreeOrders) {
 
 TEST(Benchmark, RejectsZeroRepetitions) {
     EXPECT_THROW(CompareForestAlgorithms(MakeDemoNetworkData(), {0, 42}), std::invalid_argument);
+}
+
+TEST(Benchmark, MeasuresEmptyGraphWithBatchedTiming) {
+    const auto rows = CompareForestAlgorithms(NetworkData{}, {1, 42});
+    ASSERT_EQ(rows.GetCount(), 6u);
+    for (const auto& row : rows) {
+        EXPECT_EQ(row.vertexCount, 0u);
+        EXPECT_EQ(row.edgeCount, 0u);
+        EXPECT_EQ(row.componentCount, 0u);
+        EXPECT_EQ(row.totalCost, 0);
+        EXPECT_TRUE(std::isfinite(row.medianMicroseconds));
+        EXPECT_GE(row.medianMicroseconds, 0.0);
+    }
 }
 
 TEST(Benchmark, PreservesTheIsolatedBuildingInAllOrders) {
@@ -69,4 +82,4 @@ TEST(Benchmark, ExportsHeadersAndDecimalMicroseconds) {
 }
 
 } // namespace
-} // namespace graphs
+} // namespace w_graphs

@@ -14,7 +14,7 @@ class wxSpinCtrl;
 class wxStaticText;
 class wxTextCtrl;
 
-namespace graphs {
+namespace w_graphs {
 
 class BenchmarkPage final : public wxPanel {
 public:
@@ -23,7 +23,7 @@ public:
 private:
     void StartBenchmark(wxCommandEvent& event);
     void CheckBenchmark(wxTimerEvent& event);
-    void SaveCsv(wxCommandEvent& event);
+    void SaveCsvAndPlot(wxCommandEvent& event);
     void FillTable();
 
     std::function<NetworkData()> readData_;
@@ -39,4 +39,4 @@ private:
     wxGrid* table_ = nullptr;
 };
 
-} // namespace graphs
+} // namespace w_graphs

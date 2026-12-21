@@ -7,7 +7,7 @@
 #include <wx/dcbuffer.h>
 #include <wx/settings.h>
 
-namespace graphs {
+namespace w_graphs {
 
 GraphPanel::GraphPanel(wxWindow* parent) : wxPanel(parent) {
     SetBackgroundStyle(wxBG_STYLE_PAINT);
@@ -211,4 +211,4 @@ void GraphPanel::OnPaint(wxPaintEvent&) {
     }
 }
 
-} // namespace graphs
+} // namespace w_graphs

@@ -6,7 +6,7 @@
 
 #include "graph/WeightedGraph.hpp"
 
-namespace graphs {
+namespace w_graphs {
 namespace {
 
 TEST(WeightedGraph, StoresAnUndirectedEdgeInBothAdjacencyLists) {
@@ -96,4 +96,4 @@ TEST(WeightedGraph, MoveAssignmentTransfersGraphAndAllowsSourceReuse) {
 }
 
 } // namespace
-} // namespace graphs
+} // namespace w_graphs

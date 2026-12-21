@@ -2,7 +2,7 @@
 
 #include "lab2_files/DynamicArray.hpp"
 
-namespace graphs {
+namespace w_graphs {
 
 template <typename TVertex, typename TWeight>
 SpanningForestResult FindMinimumSpanningForestPrim(const WeightedGraph<TVertex, TWeight>& graph) {
@@ -64,4 +64,4 @@ SpanningForestResult FindMinimumSpanningForestPrim(const WeightedGraph<TVertex, 
     return result;
 }
 
-} // namespace graphs
+} // namespace w_graphs
